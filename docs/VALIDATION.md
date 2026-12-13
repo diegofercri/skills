@@ -2,6 +2,20 @@
 
 Cada ejecución queda con su fecha. La más reciente va primero.
 
+## 2026-12-14: sin skills de stack
+
+Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13. Rama `agentes-por-fase`.
+
+Las skills de stack daban por hechas las herramientas de cada tecnología sin haberlas preguntado, así que salen del catálogo hasta definirlas con el usuario. go, supabase, compose, astro, kmp y swift dejan `skills/` y pasan a `planned` en `catalog.json`, que conserva su detección. Con ellas salen sus fuentes, sus líneas de NOTICE y CONSOLIDATION y sus doce casos de comportamiento. La ley común y las skills comunes ya no remiten a una skill de stack: piden las herramientas del proyecto, o crapper, dryer y mutator donde leen su lenguaje. `ui-quality/references/web.md` se queda, porque es parte de ui-quality. El trabajo retirado sigue en los commits 55424c9, 68a1ae4 y 5e053a7.
+
+### Resultados ejecutados
+
+- `python manage.py validate`: ocho skills y seis planificadas.
+- `python -m unittest discover -s tests -v`: **50 tests** en verde con Python 3.11, 3.12 y 3.13.
+- `manage.py agents --pack 6 --client claude --client codex` en un proyecto con `go.mod` y `web/astro.config.mjs`: detecta go y astro, avisa de que sus skills están planificadas y cada agente lo dice en su prompt. Los 7 TOML de Codex se parsean con `tomllib`.
+- Home aislado: `install`, `check` y `uninstall` con `--client all` sin errores; las ocho skills llegan a los tres clientes.
+- `tests/behavior-cases.json` queda con 26 casos.
+
 ## 2026-12-13: skills móviles (kmp y swift)
 
 Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13 y OpenJDK 21.0.13. Rama `skills-movil`, sobre `agentes-por-fase` en a5b68f6, sesión 5. Las pruebas de KMP corrieron en un proyecto mínimo escrito a mano en un directorio temporal fuera del repositorio: Gradle 9.9.4, Kotlin 2.5.0 y un módulo `shared` con solo el target `jvm()`, con el plugin aplicado por alias del catálogo de versiones.

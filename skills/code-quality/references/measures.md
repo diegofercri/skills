@@ -2,7 +2,7 @@
 
 A measure points at code worth reading. It does not decide on its own what to change.
 
-The stack skill says which tool produces each measure for the project. [Metric tools](metric-tools.md) covers crapper, dryer and mutator, which several stacks share.
+[Metric tools](metric-tools.md) covers crapper, dryer and mutator, which produce these measures for several languages. Where they do not read the project's language, use the project's own tools and name them in the report.
 
 ## CRAP
 

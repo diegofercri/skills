@@ -23,7 +23,7 @@ python manage.py agents --pack 6 --client claude --client codex --project ../mi-
 
 - Escribe `.claude/agents/<rol>.md` y `.codex/agents/<rol>.toml` en el proyecto. OpenCode queda para la sesión piloto.
 - El stack se detecta por archivos hasta un nivel de profundidad: `go.mod`, `astro.config.*`, Gradle con Kotlin Multiplatform, `Package.swift` o `*.xcodeproj`, `supabase/config.toml` y `compose.yaml` o `docker-compose.yml`. `--stack go --stack supabase` lo fija y `--stack none` lo desactiva.
-- Las skills planificadas (`planned` en `catalog.json`) se omiten y se avisan. Cuando una sesión construye una, se mueve a `skills` y basta con regenerar.
+- Las skills planificadas (`planned` en `catalog.json`) se omiten y se avisan. Ahora lo están las de los seis stacks, hasta definir las herramientas de cada uno. Cuando se construye una, se mueve a `skills` y basta con regenerar.
 - Cada archivo lleva una marca con su hash. Regenerar actualiza o borra solo agentes generados y sin retocar; un agente editado a mano, o uno que no generó esta herramienta, detiene la operación sin cambiar nada. Cambiar de paquete borra los agentes que ya no tocan.
 - Las skills se instalan aparte con `install` para el mismo cliente. Cada agente indica dónde están sus archivos para seguir sus referencias.
 

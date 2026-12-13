@@ -11,13 +11,9 @@ Una fuente editable para OpenCode, Claude Code y Codex CLI: skills bajo demanda 
 | `review` | Revisión de cambios sin editar | «Revisa lo staged» o «Revisión exhaustiva contra develop» |
 | `security` | Seguridad en modo guía y auditoría completa solo si se pide (security-audit de Cloudflare) | «Revisa la seguridad de esta subida de archivos» |
 | `ui-quality` | Estados de pantalla, accesibilidad, contraste, layout adaptable y objetivos táctiles | «Comprueba el contraste de este botón» |
-| `go` | Comandos, modismos y trampas de Go en cada fase: tests, cobertura, fuzzing, CRAP, mutación y govulncheck | «Añade un test de fuzzing a este parser» |
-| `supabase` | Migraciones, RLS con tests pgTAP, lint, tipos generados y claves de Supabase | «Escribe la política RLS de pedidos con su test» |
-| `compose` | Validación, healthchecks, secretos, perfiles, endurecimiento y entornos de prueba con Docker Compose | «Prepara un entorno de tests con la base de datos» |
-| `astro` | Comandos y trampas de Astro en cada fase: Vitest con la Container API, Playwright, cobertura, CRAP, mutación, `astro check`, ESLint y puntos sensibles de seguridad y UI | «Añade un test de aceptación para esta página» |
-| `kmp` | Comandos y trampas de Kotlin Multiplatform en cada fase: tests en `commonTest`, Kover, CRAP con detekt y Kover, CPD, mutación con PIT, kotest-property, ktlint, Compose UI tests, Maestro y dependencias de Gradle | «Añade un test de propiedades a este codec compartido» |
-| `swift` | Comandos y trampas de Swift en cada fase: Swift Testing, `xcodebuild`, cobertura, crapper, dryer y mutator, PropertyBased, swift-format, SwiftLint, concurrencia, Keychain y ATS | «Mide el CRAP de la app de iOS» |
 | `pipeline` | Pasa una issue de It's a Plan por los agentes por fase del proyecto | «Pasa WEB-42 por el paquete de 6» |
+
+Go, Supabase, Docker Compose, Astro, Kotlin Multiplatform y Swift no tienen skill propia. Sus skills están planificadas en `catalog.json` hasta definir las herramientas de cada stack, y los agentes detectan el stack del proyecto y avisan de que falta su skill.
 
 La revisión normal es ligera. La exhaustiva/Thermos es explícita y realiza dos pasadas (corrección/seguridad y mantenibilidad), con un informe sin hallazgos repetidos. Sola las hace en serie, sin independencia entre revisores; en la tubería las hacen dos reviewer en paralelo.
 

@@ -8,7 +8,9 @@
     "review": {"layer": "criteria"},
     "security": {"layer": "criteria"},
     "testing": {"layer": "criteria"},
-    "ui-quality": {"layer": "criteria"},
+    "ui-quality": {"layer": "criteria"}
+  },
+  "planned": {
     "go": {"layer": "stack"},
     "supabase": {"layer": "stack"},
     "compose": {"layer": "stack"},
@@ -16,7 +18,6 @@
     "kmp": {"layer": "stack"},
     "swift": {"layer": "stack"}
   },
-  "planned": {},
   "retired": [],
   "ui_skill": "ui-quality",
   "stacks": {

@@ -1,13 +1,13 @@
 # Metric tools
 
-Robert C. Martin's [crapper](https://github.com/unclebob/crapper), [dryer](https://github.com/unclebob/dryer) and [mutator](https://github.com/unclebob/mutator) measure CRAP, duplication and mutation with one set of rules for Clojure, Java, Go, TypeScript, Rust, Python and Swift. They do not read Kotlin. Each stack skill says whether they apply and which test and coverage commands they run for its language. [Measures](measures.md) and [properties and mutation](../../testing/references/properties-and-mutation.md) say how to read the results.
+Robert C. Martin's [crapper](https://github.com/unclebob/crapper), [dryer](https://github.com/unclebob/dryer) and [mutator](https://github.com/unclebob/mutator) measure CRAP, duplication and mutation with one set of rules for Clojure, Java, Go, TypeScript, Rust, Python and Swift. They do not read Kotlin. Whether they apply, and which test and coverage commands they run, depends on the project's language and setup. [Measures](measures.md) and [properties and mutation](../../testing/references/properties-and-mutation.md) say how to read the results.
 
 ## Setup
 
 - Clone the three repositories into one parent folder: mutator takes its function names from `../crapper`.
 - They need Python 3.11 or later. The first run of each launcher creates a `.venv` beside it and installs the tool there.
 - Run a launcher from the project root, or pass `--root <path>`. Results go to `.metrics/` in that root, and coverage reports and mutation workers go to `target/`. Keep `target/` out of version control.
-- They skip dependency folders, build output and test code. The stack skill notes what that means for its language.
+- They skip dependency folders, build output and test code.
 - `--changed` takes the files that `git status` reports, so it sees uncommitted work only. To measure everything a branch changed, pass the files as paths, for example from `git diff --name-only <base>...HEAD`.
 
 ## crapper

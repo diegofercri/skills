@@ -5,7 +5,7 @@ description: Check interface quality while building or reviewing screens in web 
 
 # UI quality
 
-Judge an interface by what people can perceive and do with it, on every device, input method and setting the product supports. Start from the project's design system and the platform's standard components: they already handle focus, semantics and text scaling that a custom component has to rebuild. The stack skill says how to build and test each check in its framework; [web UI](references/web.md) covers HTML, CSS and browser checks for any web stack.
+Judge an interface by what people can perceive and do with it, on every device, input method and setting the product supports. Start from the project's design system and the platform's standard components: they already handle focus, semantics and text scaling that a custom component has to rebuild. [Web UI](references/web.md) covers HTML, CSS and browser checks for any web framework.
 
 ## States
 

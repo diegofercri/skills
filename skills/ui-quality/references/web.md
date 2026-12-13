@@ -1,6 +1,6 @@
 # Web UI
 
-How to meet and check the [UI quality](../SKILL.md) criteria in HTML, CSS and the browser, whatever the framework. [Accessibility checks](accessibility.md) lists the WCAG criteria; this file adds the web techniques, the criteria that only pages have and the automated checks. The stack skill shows how its framework produces the markup.
+How to meet and check the [UI quality](../SKILL.md) criteria in HTML, CSS and the browser, whatever the framework. [Accessibility checks](accessibility.md) lists the WCAG criteria; this file adds the web techniques, the criteria that only pages have and the automated checks.
 
 ## Page
 
