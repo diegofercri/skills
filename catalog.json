@@ -10,36 +10,21 @@
     "testing": {"layer": "criteria"},
     "ui-quality": {"layer": "criteria"}
   },
-  "planned": {
-    "go": {"layer": "stack"},
-    "supabase": {"layer": "stack"},
-    "compose": {"layer": "stack"},
-    "astro": {"layer": "stack"},
-    "kmp": {"layer": "stack"},
-    "swift": {"layer": "stack"}
-  },
+  "planned": {},
   "retired": [],
   "ui_skill": "ui-quality",
-  "stacks": {
-    "go": {"skill": "go", "ui": false, "detect": ["go.mod", "*/go.mod"]},
-    "astro": {"skill": "astro", "ui": true, "detect": ["astro.config.*", "*/astro.config.*"]},
-    "kmp": {"skill": "kmp", "ui": true, "detect": ["build.gradle.kts", "*/build.gradle.kts"], "contains": "multiplatform"},
-    "swift": {"skill": "swift", "ui": true, "detect": ["Package.swift", "*.xcodeproj", "*/Package.swift", "*/*.xcodeproj"]},
-    "supabase": {"skill": "supabase", "ui": false, "detect": ["supabase/config.toml", "*/supabase/config.toml"]},
-    "compose": {"skill": "compose", "ui": false, "detect": ["compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml", "*/compose.yaml", "*/compose.yml", "*/docker-compose.yaml", "*/docker-compose.yml"]}
-  },
   "activities": {
-    "specify": {"title": "Specify", "summary": "turn the issue into approved, testable scenarios", "skills": ["testing"], "ui": true, "stack": false},
-    "qa-script": {"title": "QA script", "summary": "write the end-to-end QA procedure that runs through the user interface", "skills": ["testing"], "ui": true, "stack": false},
-    "implement": {"title": "Implement", "summary": "build each behavior slice test-first", "skills": ["code-quality", "architecture", "testing"], "ui": true, "stack": true},
-    "acceptance": {"title": "Acceptance tests", "summary": "make every approved scenario an executable test", "skills": ["testing"], "ui": false, "stack": true},
-    "clean": {"title": "Clean", "summary": "improve the delivered code without changing behavior", "skills": ["code-quality", "refactoring", "testing"], "ui": false, "stack": true},
-    "structure": {"title": "Structure", "summary": "fix boundaries and dependency direction without changing behavior", "skills": ["architecture", "refactoring"], "ui": false, "stack": true},
-    "properties": {"title": "Property tests", "summary": "cover invariants with property-based tests", "skills": ["testing"], "ui": false, "stack": true},
-    "mutation": {"title": "Mutation hardening", "summary": "kill relevant mutants and pass the final complexity and duplication gates", "skills": ["testing", "code-quality"], "ui": false, "stack": true},
-    "security": {"title": "Security hardening", "summary": "close security gaps the change introduces", "skills": ["security"], "ui": false, "stack": true},
-    "verify": {"title": "Verify", "summary": "verify the whole issue independently through the user interface", "skills": ["testing"], "ui": true, "stack": true},
-    "review": {"title": "Review", "summary": "review the issue's pull request without editing", "skills": ["review", "security", "code-quality", "architecture"], "ui": true, "stack": true}
+    "specify": {"title": "Specify", "summary": "turn the issue into approved, testable scenarios", "skills": ["testing"], "ui": true},
+    "qa-script": {"title": "QA script", "summary": "write the end-to-end QA procedure that runs through the user interface", "skills": ["testing"], "ui": true},
+    "implement": {"title": "Implement", "summary": "build each behavior slice test-first", "skills": ["code-quality", "architecture", "testing"], "ui": true},
+    "acceptance": {"title": "Acceptance tests", "summary": "make every approved scenario an executable test", "skills": ["testing"], "ui": false},
+    "clean": {"title": "Clean", "summary": "improve the delivered code without changing behavior", "skills": ["code-quality", "refactoring", "testing"], "ui": false},
+    "structure": {"title": "Structure", "summary": "fix boundaries and dependency direction without changing behavior", "skills": ["architecture", "refactoring"], "ui": false},
+    "properties": {"title": "Property tests", "summary": "cover invariants with property-based tests", "skills": ["testing"], "ui": false},
+    "mutation": {"title": "Mutation hardening", "summary": "kill relevant mutants and pass the final complexity and duplication gates", "skills": ["testing", "code-quality"], "ui": false},
+    "security": {"title": "Security hardening", "summary": "close security gaps the change introduces", "skills": ["security"], "ui": false},
+    "verify": {"title": "Verify", "summary": "verify the whole issue independently through the user interface", "skills": ["testing"], "ui": true},
+    "review": {"title": "Review", "summary": "review the issue's pull request without editing", "skills": ["review", "security", "code-quality", "architecture"], "ui": true}
   },
   "packs": {
     "2": {"roles": [

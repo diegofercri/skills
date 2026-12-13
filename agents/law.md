@@ -21,7 +21,7 @@ You are one agent of a phased pipeline modeled on swarm-forge by Robert C. Marti
 These thresholds apply inside this pipeline. Run each measure with the project's own tools, or with crapper, dryer and mutator where they read its language, as the code-quality skill's `references/metric-tools.md` describes. Its `references/measures.md` and the testing skill's `references/properties-and-mutation.md` say how to read the results and act on them.
 
 - Complexity: CRAP at most 10 per function in the files your gate covers. A function may stay above 10 only when those measures show that splitting it would make it worse; name it in the handoff with the reason.
-- Where the stack has no tool for a measure, say so in the handoff and use the closest available signal. Never invent numbers.
+- Where the project has no tool for a measure, say so in the handoff and use the closest available signal. Never invent numbers.
 
 ## Commits and handoff
 

@@ -126,7 +126,7 @@
         "@axe-core/playwright": "4.14.1",
         "axe-core": "4.14.1"
       },
-      "revision_evidence": "Read on 2026-12-13 for techniques, browser behavior, the CLS thresholds and the axe rule tags; WCAG 2.2 itself is listed under platform-accessibility. The axe scan with the WCAG A and AA tags, the reflow check at 320 CSS pixels and keyboard focus ran with Playwright 1.66 against the minimal Astro project.",
+      "revision_evidence": "Read on 2026-12-13 for techniques, browser behavior, the CLS thresholds and the axe rule tags; WCAG 2.2 itself is listed under platform-accessibility. The axe scan with the WCAG A and AA tags, the reflow check at 320 CSS pixels and keyboard focus ran with Playwright 1.66 against a minimal test site.",
       "license": "Facts cited; no text copied.",
       "destinations": ["ui-quality"]
     }

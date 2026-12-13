@@ -11,7 +11,7 @@ A specification describes behavior that can be observed from outside, not the im
 
 ## Acceptance tests
 
-Turn every approved scenario into an executable acceptance test with the stack's tools, named after its scenario and kept apart from the unit tests. Acceptance tests complement unit tests; they never replace them.
+Turn every approved scenario into an executable acceptance test with the project's test tools, named after its scenario and kept apart from the unit tests. Acceptance tests complement unit tests; they never replace them.
 
 ## QA procedures and scripts
 

@@ -22,7 +22,7 @@
 | swarm-forge: escenarios, guion de QA, propiedades y mutación | `testing/references/scenarios.md` y `properties-and-mutation.md` | Criterio en la skill; cada fase de `agents/` solo dice cuándo se aplica |
 | swarm-forge: cuatro pasadas del architect | `architecture/references/structure-review.md` | Una sola fuente para Structure |
 | swarm-forge: CRAP, duplicación y archivos | `code-quality/references/measures.md` | Cómo leer la medida; el umbral de 10 vive en `agents/law.md` |
-| crapper, dryer y mutator de Uncle Bob (BSD0) | `code-quality/references/metric-tools.md` | Una referencia común de instalación, flags y snapshots; cada skill de stack solo dice qué comandos corre su lenguaje |
+| crapper, dryer y mutator de Uncle Bob (BSD0) | `code-quality/references/metric-tools.md` | Una referencia común de instalación, flags y snapshots, que las fases usan donde estas herramientas leen el lenguaje del proyecto |
 | antislop UI: base web y Core Web Vitals (web-quality-skills, MIT) | `ui-quality/references/web.md` | Solo como inventario de temas, sin copiar texto. Lo básico de la página y la estabilidad del layout (CLS) pasan a `web.md`, escrita de nuevo desde WCAG 2.2, sus técnicas, APG, MDN y web.dev. Los secretos en el cliente, el HTML sin escapar, LCP, INP y las comprobaciones de runtime quedan fuera |
 | Wizards, companion checks, instrucciones de instalación en skills | `manage.py` y README | Retirar de los procedimientos que carga el modelo |
 | `CLAUDE.md` original | `preferences/COMMON.md` | Conservar preferencias y añadir alcance de uso; generar bloques para cada cliente |

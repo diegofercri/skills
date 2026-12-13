@@ -42,8 +42,8 @@ class AgentTests(unittest.TestCase):
         self.home = base / 'home'
         self.home.mkdir()
 
-    def generate(self, pack='6', clients=('claude', 'codex'), stacks=()):
-        changes, missing = m.plan_agents(self.project, pack, set(clients), list(stacks), self.home, self.root)
+    def generate(self, pack='6', clients=('claude', 'codex'), ui=False):
+        changes, missing = m.plan_agents(self.project, pack, set(clients), ui, self.home, self.root)
         m.transact(self.project, changes, m.AGENT_LOCK)
         return changes, missing
 
@@ -66,18 +66,6 @@ class AgentTests(unittest.TestCase):
         catalog = json.loads(path.read_text(encoding='utf-8'))
         change(catalog)
         path.write_text(json.dumps(catalog), encoding='utf-8')
-
-    def add_stack(self, name, ui, built):
-        """Declare a stack the real catalog lacks, so these tests hold whichever stack skills exist."""
-        if built:
-            folder = self.root / 'skills' / name
-            folder.mkdir()
-            (folder / 'SKILL.md').write_text(f'---\nname: {name}\ndescription: Test skill {name}.\n---\n\n# {name}\n', encoding='utf-8')
-
-        def declare(catalog):
-            catalog['skills' if built else 'planned'][name] = {'layer': 'stack'}
-            catalog['stacks'][name] = {'skill': name, 'ui': ui, 'detect': [f'{name}.toml']}
-        self.edit_catalog(declare)
 
     def test_packs_keep_the_swarm_forge_role_scopes(self):
         catalog = m.validate(self.root)
@@ -112,22 +100,26 @@ class AgentTests(unittest.TestCase):
         self.assertNotIn('\ntools:', self.text('coder'))
 
     def test_planned_skills_are_left_out_and_reported(self):
-        self.add_stack('example', ui=False, built=False)
-        _, missing = self.generate('6', clients=['claude'], stacks=['example'])
+        def declare(catalog):
+            catalog['planned']['example'] = {'layer': 'criteria'}
+            catalog['activities']['mutation']['skills'].append('example')
+        self.edit_catalog(declare)
+        _, missing = self.generate('6', clients=['claude'])
         self.assertEqual(missing, ['example'])
-        self.assertNotIn('example', self.preloaded('coder'))
         self.assertEqual(self.preloaded('hardener'), ['testing', 'code-quality', 'security'])
         self.assertIn('Not in the catalog yet: example.', self.text('hardener'))
+        self.assertNotIn('Not in the catalog yet', self.text('coder'))
 
-    def test_stack_and_ui_skills_follow_the_phase(self):
-        self.add_stack('example-ui', ui=True, built=True)
-        _, missing = self.generate('6', clients=['claude'], stacks=['example-ui'])
-        self.assertNotIn('example-ui', missing)
-        self.assertEqual(self.preloaded('coder'), ['code-quality', 'architecture', 'testing', 'ui-quality', 'example-ui'])
+    def test_ui_skill_needs_the_ui_option_and_a_phase_with_a_ui(self):
+        self.generate('6', clients=['claude'])
+        for role in list(EXPECTED_PACKS['6']) + ['reviewer']:
+            self.assertNotIn('ui-quality', self.preloaded(role))
+        self.generate('6', clients=['claude'], ui=True)
+        self.assertEqual(self.preloaded('coder'), ['code-quality', 'architecture', 'testing', 'ui-quality'])
         self.assertEqual(self.preloaded('specifier'), ['testing', 'ui-quality'])
-        self.assertEqual(self.preloaded('cleaner'), ['code-quality', 'refactoring', 'testing', 'example-ui'])
-        self.assertEqual(self.preloaded('qa'), ['testing', 'ui-quality', 'example-ui'])
-        self.assertEqual(self.preloaded('reviewer'), ['review', 'security', 'code-quality', 'architecture', 'ui-quality', 'example-ui'])
+        self.assertEqual(self.preloaded('cleaner'), ['code-quality', 'refactoring', 'testing'])
+        self.assertEqual(self.preloaded('qa'), ['testing', 'ui-quality'])
+        self.assertEqual(self.preloaded('reviewer'), ['review', 'security', 'code-quality', 'architecture', 'ui-quality'])
 
     def test_codex_agents_disable_the_other_catalog_skills(self):
         if tomllib is None:
@@ -206,29 +198,6 @@ class AgentTests(unittest.TestCase):
         self.generate('2', clients=['claude'])
         self.assertNotIn(b'\r\n', path.read_bytes())
 
-    def test_detect_stacks(self):
-        catalog = m.load_catalog(self.root)
-        self.assertEqual(m.detect_stacks(self.project, catalog), [])
-        (self.project / 'go.mod').write_text('module example.com/app\n')
-        (self.project / 'web').mkdir()
-        (self.project / 'web/astro.config.mjs').write_text('export default {}\n')
-        (self.project / 'shared').mkdir()
-        (self.project / 'shared/build.gradle.kts').write_text('plugins { kotlin("multiplatform") }\n')
-        (self.project / 'iosApp/iosApp.xcodeproj').mkdir(parents=True)
-        (self.project / 'supabase').mkdir()
-        (self.project / 'supabase/config.toml').write_text('')
-        (self.project / 'docker-compose.yml').write_text('services: {}\n')
-        self.assertEqual(m.detect_stacks(self.project, catalog), ['go', 'astro', 'kmp', 'swift', 'supabase', 'compose'])
-
-    def test_plain_gradle_project_is_not_multiplatform(self):
-        (self.project / 'build.gradle.kts').write_text('plugins { kotlin("jvm") }\n')
-        self.assertEqual(m.detect_stacks(self.project, m.load_catalog(self.root)), [])
-
-    def test_multiplatform_plugin_from_the_version_catalog_is_detected(self):
-        (self.project / 'shared').mkdir()
-        (self.project / 'shared/build.gradle.kts').write_text('plugins { alias(libs.plugins.kotlinMultiplatform) }\n')
-        self.assertEqual(m.detect_stacks(self.project, m.load_catalog(self.root)), ['kmp'])
-
     def test_catalog_errors_are_reported(self):
         cases = [
             (lambda c: c['activities']['clean']['skills'].append('unknown'), 'undeclared skill unknown'),
@@ -256,13 +225,14 @@ class AgentTests(unittest.TestCase):
             m.validate(self.root)
 
     def test_cli_preview_writes_nothing_and_rejects_opencode(self):
-        argv = ['agents', '--pack', '2', '--project', str(self.project), '--home', str(self.home), '--stack', 'none']
+        argv = ['agents', '--pack', '2', '--project', str(self.project), '--home', str(self.home)]
         output = io.StringIO()
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
             self.assertEqual(m.main(argv + ['--client', 'claude', '--dry-run']), 0)
             self.assertEqual(self.snapshot(), {})
             self.assertEqual(m.main(argv + ['--client', 'opencode']), 1)
             self.assertEqual(m.main(['validate', '--pack', '2']), 1)
+            self.assertEqual(m.main(['validate', '--ui']), 1)
         self.assertIn('Preview: pack 2 for claude', output.getvalue())
 
 

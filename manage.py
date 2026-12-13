@@ -117,9 +117,6 @@ def catalog_errors(root, catalog):
     folder = root / 'agents' / 'activities'
     for orphan in sorted({p.stem for p in folder.glob('*.md')} - set(activities)) if folder.is_dir() else ():
         errors.append(f'agents/activities/{orphan}.md has no activity in {CATALOG}')
-    for name, stack in catalog.get('stacks', {}).items():
-        if stack.get('skill') not in known or not stack.get('detect'):
-            errors.append(f'{CATALOG}: stack {name} needs a declared skill and detection patterns')
     packs, used = catalog.get('packs', {}), set()
     reviewer = catalog.get('reviewer', {})
     for pack, spec in packs.items():
@@ -358,28 +355,11 @@ def transact(home, changes, lock_rel='.personal-dev-skills/install.lock'):
         lock.unlink(missing_ok=True)
 
 
-def detect_stacks(project, catalog):
-    found = []
-    for name, stack in catalog['stacks'].items():
-        for pattern in stack['detect']:
-            hits = sorted(project.glob(pattern))
-            if 'contains' in stack:
-                needle = stack['contains'].lower()
-                hits = [path for path in hits if path.is_file()
-                        and needle in path.read_text(encoding='utf-8', errors='replace').lower()]
-            if hits:
-                found.append(name)
-                break
-    return found
-
-
-def role_skills(catalog, activities, stacks):
-    """Skills a role preloads: its activities' skills, the UI skill, then stack skills."""
+def role_skills(catalog, activities, ui):
+    """Skills a role preloads: its activities' skills, plus the UI skill when the project has a UI."""
     wanted = [skill for activity in activities for skill in catalog['activities'][activity]['skills']]
-    if any(catalog['activities'][a]['ui'] for a in activities) and any(catalog['stacks'][s]['ui'] for s in stacks):
+    if ui and any(catalog['activities'][a]['ui'] for a in activities):
         wanted.append(catalog['ui_skill'])
-    if any(catalog['activities'][a]['stack'] for a in activities):
-        wanted += [catalog['stacks'][s]['skill'] for s in stacks]
     ordered = list(dict.fromkeys(wanted))
     return [n for n in ordered if n in catalog['skills']], [n for n in ordered if n not in catalog['skills']]
 
@@ -479,13 +459,10 @@ def agent_status(data):
     return 'clean' if digest(rest.encode()) == match['sha'] else 'edited'
 
 
-def plan_agents(project, pack, clients, stacks, home, root=ROOT):
+def plan_agents(project, pack, clients, ui, home, root=ROOT):
     catalog = validate(root)
     if pack not in catalog['packs']:
         raise Conflict(f'Unknown pack {pack}; choose {", ".join(sorted(catalog["packs"]))}')
-    unknown = sorted(set(stacks) - set(catalog['stacks']))
-    if unknown:
-        raise Conflict('Unknown stack: ' + ', '.join(unknown))
     entries = [(index + 1, role) for index, role in enumerate(catalog['packs'][pack]['roles'])]
     entries.append((0, catalog['reviewer']))
     wanted, missing = {}, set()
@@ -493,7 +470,7 @@ def plan_agents(project, pack, clients, stacks, home, root=ROOT):
         folder, extension, _ = AGENT_LAYOUT[client]
         defaults = catalog.get('defaults', {}).get(client, {})
         for order, role in entries:
-            skills, planned = role_skills(catalog, role['activities'], stacks)
+            skills, planned = role_skills(catalog, role['activities'], ui)
             missing.update(planned)
             prompt = compose_prompt(root, catalog, pack, role, client, skills, planned)
             description = describe(catalog, pack, role)
@@ -562,9 +539,7 @@ def generate_agents(args, parser):
         raise Conflict(f'The project must be an existing folder, not a link: {project}')
     project = project.resolve()
     home = resolve_home(args)
-    stacks = [] if 'none' in args.stack else list(dict.fromkeys(args.stack)) or detect_stacks(project, load_catalog())
-    changes, missing = plan_agents(project, args.pack, clients, stacks, home)
-    print('Stacks: ' + (', '.join(stacks) or 'none'))
+    changes, missing = plan_agents(project, args.pack, clients, args.ui, home)
     if missing:
         print('Planned skills not in the catalog yet, left out: ' + ', '.join(missing))
     show(changes)
@@ -582,12 +557,12 @@ def main(argv=None):
     parser.add_argument('--dry-run', action='store_true', help='Preflight and display changes without writing')
     parser.add_argument('--pack', help='agents: swarm-forge pack to generate, 2, 4 or 6')
     parser.add_argument('--project', type=Path, help='agents: project folder that receives the agents')
-    parser.add_argument('--stack', action='append', default=[],
-                        help='agents: stack skill to preload, repeatable, or none; detected from the project when omitted')
+    parser.add_argument('--ui', action='store_true',
+                        help='agents: the project has a user interface; preload the UI skill in the phases that work on it')
     args, forwarded = parser.parse_known_args(argv)
     try:
-        if args.action != 'agents' and (args.pack or args.project or args.stack):
-            raise Conflict('--pack, --project and --stack only apply to agents.')
+        if args.action != 'agents' and (args.pack or args.project or args.ui):
+            raise Conflict('--pack, --project and --ui only apply to agents.')
         if args.action == 'validate':
             catalog = validate()
             print(f"Catalog valid: {len(catalog['skills'])} skills, {len(catalog.get('planned', {}))} planned, "

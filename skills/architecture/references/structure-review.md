@@ -12,4 +12,4 @@ Two defects recur:
 - An adapter re-derives a rule the domain already answers. It should call the owning module and only translate the answer for its medium.
 - A policy module that only tests call, while an adapter duplicates its logic. Connect the adapter to it or remove it.
 
-Where the stack allows, add lightweight automated checks for forbidden imports, dependency direction and cycles. Their allow-lists describe the intended design: when the correct fix is for an adapter to call inward, update the allow-list instead of working around it.
+Where the project's tools allow, add lightweight automated checks for forbidden imports, dependency direction and cycles. Their allow-lists describe the intended design: when the correct fix is for an adapter to call inward, update the allow-list instead of working around it.

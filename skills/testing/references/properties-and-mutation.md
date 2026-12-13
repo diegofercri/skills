@@ -2,7 +2,7 @@
 
 ## Property-based tests
 
-A property test checks a law over many generated inputs. Look for the laws the code must keep: a value that survives format and parse, operations that are idempotent, totals that are preserved, orderings that stay stable, invariants that hold over wide input ranges. Use the stack's property-testing tool, or a small generator helper when none fits. Run properties as their own explicit command, so a slow or failing property stays visible.
+A property test checks a law over many generated inputs. Look for the laws the code must keep: a value that survives format and parse, operations that are idempotent, totals that are preserved, orderings that stay stable, invariants that hold over wide input ranges. Use a property-testing library for the project's language, or a small generator helper when none fits. Run properties as their own explicit command, so a slow or failing property stays visible.
 
 ## Mutation testing
 

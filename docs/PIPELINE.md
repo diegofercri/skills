@@ -12,7 +12,7 @@ La colección genera, para cada proyecto, los agentes de uno de los paquetes de 
 
 Los alcances salen de las ramas `two-pack`, `four-pack` y `six-pack` de swarm-forge, parafraseados porque el repositorio no declara licencia. La fase de seguridad es un añadido de esta colección y la hace el rol que endurece en cada paquete. Con el paquete de 6, una issue puede tomar una ruta corta como en la rama `lieutenant`: utilidad, componente o revisión.
 
-`catalog.json` es la fuente de verdad: fases (`activities`) y sus skills, roles por paquete, rutas, detección de stack y skills planificadas. Cada fase tiene su texto en `agents/activities/` y la ley común está en `agents/law.md`. Un agente es la ley común, su posición en el paquete, los bloques de sus fases, el formato de traspaso de `skills/pipeline/references/handoff.md` y su lista de skills.
+`catalog.json` es la fuente de verdad: fases (`activities`) y sus skills, roles por paquete, rutas, qué fases trabajan sobre la interfaz y skills planificadas. Cada fase tiene su texto en `agents/activities/` y la ley común está en `agents/law.md`. Un agente es la ley común, su posición en el paquete, los bloques de sus fases, el formato de traspaso de `skills/pipeline/references/handoff.md` y su lista de skills.
 
 ## Generar los agentes de un proyecto
 
@@ -22,8 +22,8 @@ python manage.py agents --pack 6 --client claude --client codex --project ../mi-
 ```
 
 - Escribe `.claude/agents/<rol>.md` y `.codex/agents/<rol>.toml` en el proyecto. OpenCode queda para la sesión piloto.
-- El stack se detecta por archivos hasta un nivel de profundidad: `go.mod`, `astro.config.*`, Gradle con Kotlin Multiplatform, `Package.swift` o `*.xcodeproj`, `supabase/config.toml` y `compose.yaml` o `docker-compose.yml`. `--stack go --stack supabase` lo fija y `--stack none` lo desactiva.
-- Las skills planificadas (`planned` en `catalog.json`) se omiten y se avisan. Ahora lo están las de los seis stacks, hasta definir las herramientas de cada uno. Cuando se construye una, se mueve a `skills` y basta con regenerar.
+- `--ui` indica que el proyecto tiene interfaz de usuario: las fases marcadas con `ui` en `catalog.json` precargan además `ui-quality`. En el paquete de 6 son el specifier, el coder y qa, además del reviewer. Sin la opción, ningún agente la precarga.
+- Las skills planificadas (`planned` en `catalog.json`) se omiten y se avisan. Ahora no hay ninguna. Cuando se construye una, se mueve a `skills` y basta con regenerar.
 - Cada archivo lleva una marca con su hash. Regenerar actualiza o borra solo agentes generados y sin retocar; un agente editado a mano, o uno que no generó esta herramienta, detiene la operación sin cambiar nada. Cambiar de paquete borra los agentes que ya no tocan.
 - Las skills se instalan aparte con `install` para el mismo cliente. Cada agente indica dónde están sus archivos para seguir sus referencias.
 

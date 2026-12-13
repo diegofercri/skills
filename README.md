@@ -13,8 +13,6 @@ Una fuente editable para OpenCode, Claude Code y Codex CLI: skills bajo demanda 
 | `ui-quality` | Estados de pantalla, accesibilidad, contraste, layout adaptable y objetivos táctiles | «Comprueba el contraste de este botón» |
 | `pipeline` | Pasa una issue de It's a Plan por los agentes por fase del proyecto | «Pasa WEB-42 por el paquete de 6» |
 
-Go, Supabase, Docker Compose, Astro, Kotlin Multiplatform y Swift no tienen skill propia. Sus skills están planificadas en `catalog.json` hasta definir las herramientas de cada stack, y los agentes detectan el stack del proyecto y avisan de que falta su skill.
-
 La revisión normal es ligera. La exhaustiva/Thermos es explícita y realiza dos pasadas (corrección/seguridad y mantenibilidad), con un informe sin hallazgos repetidos. Sola las hace en serie, sin independencia entre revisores; en la tubería las hacen dos reviewer en paralelo.
 
 ## Instalación
@@ -50,7 +48,9 @@ Los agentes no se instalan en el home: se generan en cada proyecto con el paquet
 python manage.py agents --pack 6 --client claude --client codex --project ../mi-app --dry-run
 ```
 
-Paquetes, detección de stack, límites de cada cliente y uso de la skill `pipeline` en [agentes por fase](docs/PIPELINE.md).
+Añade `--ui` si el proyecto tiene interfaz de usuario: las fases que trabajan sobre ella precargan `ui-quality`.
+
+Paquetes, límites de cada cliente y uso de la skill `pipeline` en [agentes por fase](docs/PIPELINE.md).
 
 ## OpenCode sin duplicados
 
