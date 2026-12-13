@@ -149,6 +149,12 @@ def catalog_errors(root, catalog):
     return errors
 
 
+def plain_yaml(value):
+    """True when YAML reads the unquoted value as this same string, as clients parse frontmatter."""
+    return not (value[:1] in '-?:,[]{}#&*!|>\'"%@` \t' or value.endswith((':', ' ', '\t'))
+                or ': ' in value or ' #' in value or '\t' in value)
+
+
 def validate(root=ROOT):
     catalog = load_catalog(root)
     names = tuple(sorted(catalog.get('skills', {})))
@@ -161,6 +167,8 @@ def validate(root=ROOT):
         match = re.match(r'---\nname: ([a-z0-9-]+)\ndescription: ([^\n]+)\n---\n', text)
         if not match or match[1] != name or not 1 <= len(match[2]) <= 1024:
             errors.append(f'Invalid portable frontmatter: {path}')
+        elif not plain_yaml(match[2]):
+            errors.append(f'Description is not plain YAML (no ": ", " #" or leading indicator): {path}')
     for path in (root / 'skills').rglob('*.md'):
         text = path.read_text(encoding='utf-8')
         for link in re.findall(r'\]\(([^)#]+)(?:#[^)]*)?\)', text):

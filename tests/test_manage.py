@@ -247,6 +247,12 @@ class InstallerTests(unittest.TestCase):
         with self.assertRaisesRegex(m.Conflict, 'Broken'):
             m.validate(self.root)
 
+    def test_description_stays_plain_yaml(self):
+        path = self.root / 'skills/review/SKILL.md'
+        path.write_text(path.read_text(encoding='utf-8').replace('description: ', 'description: Reviews: ', 1), encoding='utf-8')
+        with self.assertRaisesRegex(m.Conflict, 'not plain YAML'):
+            m.validate(self.root)
+
     def test_check_uninstalled(self):
         with self.assertRaises(m.Conflict):
             m.prepare(self.home, 'check', [], self.root)
