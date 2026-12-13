@@ -377,12 +377,12 @@ def role_skills(catalog, activities, stacks):
 
 def describe(catalog, pack, role):
     if role['name'] == catalog['reviewer']['name']:
-        return ("Pipeline reviewer that reviews a card's pull request without editing. "
-                'Use only when the pipeline skill or the user asks for the review of a card.')
+        return ("Pipeline reviewer that reviews an issue's pull request without editing. "
+                'Use only when the pipeline skill or the user asks for the review of an issue.')
     titles = [catalog['activities'][activity]['title'] for activity in role['activities']]
     owned = titles[0] if len(titles) == 1 else ', '.join(titles[:-1]) + ' and ' + titles[-1]
     return (f'Pipeline agent of the swarm-forge pack of {pack} that owns {owned}. '
-            'Use only when the pipeline skill hands it a card, never for ad-hoc tasks.')
+            'Use only when the pipeline skill hands it an issue, never for ad-hoc tasks.')
 
 
 def who(role):
@@ -406,7 +406,7 @@ def compose_prompt(root, catalog, pack, role, client, skills, missing):
                  f'You are {who(name)} in the swarm-forge pack of {pack}, whose order is {", ".join(order)}. {where}']
     else:
         receiver = None
-        intro = [f'# Role: {name}', '', 'You run outside the pack, on the pull request that the pipeline opens for a card. You change nothing in the repository.']
+        intro = [f'# Role: {name}', '', 'You run outside the pack, on the pull request that the pipeline opens for an issue. You change nothing in the repository.']
     intro += ['', 'You own:'] + [f'- {activities[a]["title"]}: {activities[a]["summary"]}.' for a in role['activities']]
     others = [(a, entry['name']) for entry in catalog['packs'][pack]['roles'] if entry['name'] != name for a in entry['activities']]
     if receiver and others:

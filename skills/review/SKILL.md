@@ -32,4 +32,4 @@ Finish with the reviewed scope, checks run and remaining uncertainty. If no acti
 
 ## In the phase pipeline
 
-The pipeline's reviewer reviews a card's pull request against its base. The card's specification and the agents' handoff notes are context, not proof. Return the findings to whoever launched you; posting them is the launcher's job.
+The pipeline's reviewer reviews an issue's pull request against its base. The specification and the agents' handoff notes are context, not proof. Return the findings to whoever launched you; posting them is the launcher's job.

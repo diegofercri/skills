@@ -18,5 +18,5 @@ An architecture assessment reports evidence and options without editing. A desig
 ## In the phase pipeline
 
 - Implement: place new behavior as the [decisions](references/decisions.md) describe, with policy you can test in isolation and details behind thin adapters.
-- Structure: run the [structure review](references/structure-review.md) on the card's changes.
+- Structure: run the [structure review](references/structure-review.md) on the branch's changes.
 - Review: boundary findings belong to the maintainability pass.

@@ -29,7 +29,7 @@
     "compose": {"skill": "compose", "ui": false, "detect": ["compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml", "*/compose.yaml", "*/compose.yml", "*/docker-compose.yaml", "*/docker-compose.yml"]}
   },
   "activities": {
-    "specify": {"title": "Specify", "summary": "turn the card into approved, testable scenarios", "skills": ["testing"], "ui": true, "stack": false},
+    "specify": {"title": "Specify", "summary": "turn the issue into approved, testable scenarios", "skills": ["testing"], "ui": true, "stack": false},
     "qa-script": {"title": "QA script", "summary": "write the end-to-end QA procedure that runs through the user interface", "skills": ["testing"], "ui": true, "stack": false},
     "implement": {"title": "Implement", "summary": "build each behavior slice test-first", "skills": ["code-quality", "architecture", "testing"], "ui": true, "stack": true},
     "acceptance": {"title": "Acceptance tests", "summary": "make every approved scenario an executable test", "skills": ["testing"], "ui": false, "stack": true},
@@ -38,8 +38,8 @@
     "properties": {"title": "Property tests", "summary": "cover invariants with property-based tests", "skills": ["testing"], "ui": false, "stack": true},
     "mutation": {"title": "Mutation hardening", "summary": "kill relevant mutants and pass the final complexity and duplication gates", "skills": ["testing", "code-quality"], "ui": false, "stack": true},
     "security": {"title": "Security hardening", "summary": "close security gaps the change introduces", "skills": ["security"], "ui": false, "stack": true},
-    "verify": {"title": "Verify", "summary": "verify the whole card independently through the user interface", "skills": ["testing"], "ui": true, "stack": true},
-    "review": {"title": "Review", "summary": "review the card's pull request without editing", "skills": ["review", "security", "code-quality", "architecture"], "ui": true, "stack": true}
+    "verify": {"title": "Verify", "summary": "verify the whole issue independently through the user interface", "skills": ["testing"], "ui": true, "stack": true},
+    "review": {"title": "Review", "summary": "review the issue's pull request without editing", "skills": ["review", "security", "code-quality", "architecture"], "ui": true, "stack": true}
   },
   "packs": {
     "2": {"roles": [

@@ -145,6 +145,18 @@
       "revision_evidence": "Read on 2026-12-13. Validation, interpolation, profiles, file merging and !reset checked with the local Docker Compose v5.7.1, which has no daemon here.",
       "license": "Facts cited; no text copied.",
       "destinations": ["compose"]
+    },
+    {
+      "id": "itsaplan",
+      "urls": [
+        "https://github.com/croffasia/itsaplan",
+        "https://github.com/croffasia/itsaplan/blob/main/apps/api/src/modules/git/magic-words.ts",
+        "https://github.com/croffasia/itsaplan/blob/main/apps/api/src/modules/git/handler.ts",
+        "https://github.com/croffasia/itsaplan/blob/main/apps/api/src/modules/git/__tests__/unit/magic-words.test.ts"
+      ],
+      "revision_evidence": "Read on 2026-12-13 from the main branch; its commit was not recorded. Tool names and parameters, columns with state type and position, and issue fields come from the user's instance through its MCP server, read only: no issue was moved, created or commented on.",
+      "license": "AGPL-3.0. Behavior described; no code or text copied. The guidance of its MCP server is paraphrased.",
+      "destinations": ["pipeline", "agents/", "docs/PIPELINE.md"]
     }
   ]
 }

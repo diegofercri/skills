@@ -20,12 +20,12 @@ If the request could mean either mode, ask one focused question before creating 
 
 The pipeline skill of this collection runs this skill in guidance mode, in two phases:
 
-- Security hardening: take the card's changed paths and the code they reach, choose the classes that apply from [ATTACK-CLASSES.md](ATTACK-CLASSES.md) and the companion file for each boundary involved, and judge each candidate with the core principles below. For a vulnerability you can prove, write a failing test first when the stack allows it, then make the smallest effective fix. Report what you cannot prove with its evidence and the condition that would make it exploitable.
+- Security hardening: take the paths the branch changes and the code they reach, choose the classes that apply from [ATTACK-CLASSES.md](ATTACK-CLASSES.md) and the companion file for each boundary involved, and judge each candidate with the core principles below. For a vulnerability you can prove, write a failing test first when the stack allows it, then make the smallest effective fix. Report what you cannot prove with its evidence and the condition that would make it exploitable.
 - Review, first pass: check the same classes on the pull request's diff and report findings in the review skill's format, without editing.
 
 In the pipeline the target is the project the agents are building, and every phase runs its test suite; that is not a reason to stop. The security tests you add join that suite: they use local fixtures and dummy principals and secrets, with no external network, deployed services or real credentials. The execution safety rules below govern everything else you would run, such as fuzzers, browsers, emulators and listeners.
 
-Pipeline agents cannot start other agents. Where this skill hands work to a `research` or `general` agent, do that work yourself, one unit at a time. A full audit runs only when the user asks for one, outside the card.
+Pipeline agents cannot start other agents. Where this skill hands work to a `research` or `general` agent, do that work yourself, one unit at a time. A full audit runs only when the user asks for one, outside the pipeline.
 
 ## Platform terminology
 

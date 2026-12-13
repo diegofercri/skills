@@ -8,7 +8,7 @@ Robert C. Martin's [crapper](https://github.com/unclebob/crapper), [dryer](https
 - They need Python 3.11 or later. The first run of each launcher creates a `.venv` beside it and installs the tool there.
 - Run a launcher from the project root, or pass `--root <path>`. Results go to `.metrics/` in that root, and coverage reports and mutation workers go to `target/`. Keep `target/` out of version control.
 - They skip dependency folders, build output and test code. The stack skill notes what that means for its language.
-- `--changed` takes the files that `git status` reports, so it sees uncommitted work only. To measure everything a card changed, pass the files as paths, for example from `git diff --name-only <base>...HEAD`.
+- `--changed` takes the files that `git status` reports, so it sees uncommitted work only. To measure everything a branch changed, pass the files as paths, for example from `git diff --name-only <base>...HEAD`.
 
 ## crapper
 

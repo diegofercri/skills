@@ -19,7 +19,7 @@ Consult [architecture decisions](../architecture/references/decisions.md) only w
 
 ## In the phase pipeline
 
-When the pipeline skill runs a card, its common law sets the thresholds and this skill says how to read and act on the measures.
+When the pipeline skill runs an issue through its agents, their common law sets the thresholds and this skill says how to read and act on the measures.
 
 - Implement: the guidance above, slice by slice. The measures belong to later phases.
 - Clean, Mutation hardening and Verify: run complexity and duplication as [measures](references/measures.md) describes, and remove stale comments with the [comment guidance](references/comments.md).

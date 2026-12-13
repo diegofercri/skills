@@ -2,6 +2,26 @@
 
 Cada ejecución queda con su fecha. La más reciente va primero.
 
+## 2026-12-13: issues de It's a Plan en el pipeline
+
+Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13. Rama `agentes-por-fase`, a continuación de la sesión 3.
+
+### Resultados ejecutados
+
+- «Tarjeta» y «card» pasan a «issue» en skills, agentes, `catalog.json`, `manage.py`, README y docs. `archive/` y las entradas anteriores de este registro no cambian, y fuera de ellos no queda ninguna aparición.
+- `python manage.py validate`: once skills y tres planificadas.
+- `python -m unittest discover -s tests -v`: **48 tests** en verde con Python 3.11, 3.12 y 3.13.
+- `manage.py agents --pack 6 --client claude --client codex` en un proyecto de prueba: ningún agente menciona «card», la ley común dice que solo el orquestador usa el tracker, el specifier escribe `spec/WEB-42.md` y el traspaso lleva `Issue: <identifier> <title>`. Los 7 TOML de Codex se parsean con `tomllib`.
+- It's a Plan, solo lectura con su MCP: `get_project` devuelve las columnas con `stateType` y `position` (FORMRELAY tiene dos `started`, «En curso» y «En revisión»), `get_issue_by_number` lee una issue por clave y número, y `list_project_repositories` devuelve una lista vacía en FORMRELAY. No se movió, creó ni comentó ninguna issue.
+- Integración Git de It's a Plan, leída en su código y sus tests (`apps/api/src/modules/git`): una palabra de cierre (`fixes`, `closes`, `resolves`, `implements` y sus variantes) delante del identificador enlaza la PR y mueve la issue a `completed` al fusionar en la rama por defecto; `refs` o `part of` solo enlazan; `skip` o `ignore` anulan el identificador; con una palabra de cierre y otra que solo enlaza, cuenta el cierre; el identificador sin palabra delante no hace nada. En una rama, el identificador justo después de una `/` la enlaza. Una PR que no es borrador mueve la issue al abrirse solo si los ajustes del proyecto fijan esa columna.
+- Ninguna secuencia de seis palabras del pipeline, la ley común y las fases coincide con swarm-forge, salvo su URL, ni con la guía del servidor MCP de It's a Plan.
+
+### Límites y comprobaciones pendientes
+
+- Ningún paso del tablero se ejecutó: mover, comentar o crear issues queda para el piloto, sobre una issue real que elijas.
+- La integración Git no se probó: FORMRELAY no tiene su repositorio conectado, y el comportamiento sale de la rama `main` de It's a Plan, sin comprobar que tu instancia tenga esa versión.
+- `tests/behavior-cases.json` suma cuatro escenarios de `pipeline` con It's a Plan, 31 en total, como comprobación editorial.
+
 ## 2026-12-13: skills de backend
 
 Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13, Go 1.24.7, Docker Compose v5.7.1 sin daemon y PostgreSQL 16.15. Rama `agentes-por-fase`, sesión 3.

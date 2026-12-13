@@ -7,7 +7,7 @@ A specification describes behavior that can be observed from outside, not the im
 - Write each scenario as Given, When, Then: one observable behavior, deterministic, with a stable name such as `<feature> <n>`.
 - Prefer concrete example values, and vary only the values that matter to the behavior.
 - Every scenario must be able to catch some plausible but wrong implementation. Remove a scenario that only restates another.
-- Open the specification with the requirements of the card or request, each mapped to the scenarios that cover it. A requirement without a scenario is a gap to report, not a detail to fill in.
+- Open the specification with the requirements of the issue or request, each mapped to the scenarios that cover it. A requirement without a scenario is a gap to report, not a detail to fill in.
 
 ## Acceptance tests
 

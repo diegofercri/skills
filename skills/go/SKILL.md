@@ -44,7 +44,7 @@ The metric tools skip `*_test.go` files, `vendor` and `testdata`.
 
 - Specify and Acceptance tests: scenarios become Go tests, as [tests](references/tests.md) describes. Suites that need real services go behind a build tag.
 - Implement: one failing test at a time with `go test ./<pkg> -run '<TestName>' -count=1`, written with the idioms above.
-- Clean and Structure: gofmt, vet, crapper and dryer on the card's files. `go list -f '{{.ImportPath}}: {{join .Imports " "}}' ./...` prints each package's imports, for dependency direction.
+- Clean and Structure: gofmt, vet, crapper and dryer on the files the branch changes. `go list -f '{{.ImportPath}}: {{join .Imports " "}}' ./...` prints each package's imports, for dependency direction.
 - Property tests: fuzz targets, as [tests](references/tests.md) describes.
 - Mutation hardening: mutator on each changed file, then crapper with `--threshold`.
 - Security hardening: [security](references/security.md).
