@@ -91,7 +91,7 @@
         "dryer": "ad371d460854b937039410d2c3889a4da94a753a",
         "mutator": "264dc965fa79b60942018143e7e323b517635a69"
       },
-      "revision_evidence": "Cloned on 2026-12-13; READMEs and command-line help read at these commits. Not executed in this environment.",
+      "revision_evidence": "Cloned on 2026-12-13; READMEs and command-line help read at these commits, and mutator's workers.py for how its workers load JavaScript and TypeScript importers. Not executed in this environment.",
       "license": "BSD Zero Clause. Usage facts restated; no text copied.",
       "destinations": ["code-quality"]
     },

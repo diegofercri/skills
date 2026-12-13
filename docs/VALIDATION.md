@@ -2,6 +2,20 @@
 
 Cada ejecución queda con su fecha. La más reciente va primero.
 
+## 2026-12-13: integración de la rama web
+
+Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13, y PyYAML 6.0.3 solo para contrastar. `agentes-por-fase` avanza sin fusión hasta `skills-web` en 68a1ae4.
+
+### Resultados ejecutados
+
+- `python manage.py validate`: doce skills y dos planificadas (kmp y swift). Ahora también rechaza una descripción que YAML no leería tal cual: con `": "` o `" #"`, con un indicador al principio o con dos puntos al final. La regla coincide con PyYAML en las doce descripciones y en once casos límite, entre ellos la descripción antigua de `ui-quality`.
+- `python -m unittest discover -s tests -v`: **49 tests** en verde con Python 3.11, 3.12 y 3.13; el nuevo comprueba esa regla.
+- mutator, en `src/mutator/workers.py` del commit de `sources.json`: cada worker copia el archivo mutado y los módulos JavaScript y TypeScript que lo importan, directa o indirectamente, y enlaza el resto al proyecto. Por eso un componente `.astro`, `.vue` o `.svelte` carga el módulo sin mutar. `metric-tools.md` lo recoge, y la skill de Astro habla de módulos JavaScript y TypeScript en vez de solo `.ts` y `.js`.
+
+### Límites y comprobaciones pendientes
+
+- mutator sigue sin ejecutarse: lo anterior sale de su código. Queda para el piloto.
+
 ## 2026-12-13: skill de Astro y parte web de ui-quality
 
 Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13, Node.js 22.23.5 y npm 10.9.9. Rama `skills-web`, sobre `agentes-por-fase` en 4bbc379, sesión 4. Las pruebas corrieron en un proyecto Astro mínimo escrito a mano en un directorio temporal fuera del repositorio, porque `npm create astro` no pudo descargar su plantilla.
