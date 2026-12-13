@@ -241,6 +241,107 @@
       "revision_evidence": "Read on 2026-12-13 for techniques, browser behavior, the CLS thresholds and the axe rule tags; WCAG 2.2 itself is listed under platform-accessibility. The axe scan with the WCAG A and AA tags, the reflow check at 320 CSS pixels and keyboard focus ran with Playwright 1.66 against the minimal Astro project.",
       "license": "Facts cited; no text copied.",
       "destinations": ["ui-quality"]
+    },
+    {
+      "id": "kotlin-multiplatform-docs",
+      "urls": [
+        "https://kotlinlang.org/docs/multiplatform/multiplatform-run-tests.html",
+        "https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html",
+        "https://kotlinlang.org/docs/multiplatform/compose-test.html",
+        "https://kotlinlang.org/docs/coding-conventions.html",
+        "https://kotlinlang.org/api/core/kotlin-test/kotlin.test/",
+        "https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/kotlinx.coroutines.test/run-test.html"
+      ],
+      "revision_evidence": "Read on 2026-12-13 for the test tasks and their reports, the expect and actual rules, Compose Multiplatform UI tests (ui-test 1.13.0), the names of test functions and platform files, kotlin.test and runTest. The jvm() target, allTests, the file class names and runTest ran in a minimal Kotlin Multiplatform project with Kotlin 2.5.0 and Gradle 9.9.4. Android, iOS and Kotlin/Native targets were not built, because dl.google.com and download.jetbrains.com were not reachable from this environment.",
+      "license": "Facts cited; no text copied.",
+      "destinations": ["kmp"]
+    },
+    {
+      "id": "kmp-tools",
+      "urls": [
+        "https://kotlin.github.io/kotlinx-kover/gradle-plugin/",
+        "https://detekt.dev/docs/gettingstarted/gradle/",
+        "https://pitest.org/quickstart/commandline/",
+        "https://github.com/hcoles/pitest",
+        "https://docs.pmd-code.org/latest/pmd_userdocs_cpd.html",
+        "https://kotest.io/docs/proptest/property-test-seeds.html",
+        "https://kotest.io/docs/proptest/property-test-config.html",
+        "https://docs.maestro.dev/maestro-cli/maestro-cli-commands-and-options",
+        "https://docs.maestro.dev/api-reference/commands/assertvisible",
+        "https://github.com/mobile-dev-inc/maestro",
+        "https://google.github.io/osv-scanner/supported-languages-and-lockfiles/",
+        "https://docs.gradle.org/current/userguide/dependency_locking.html",
+        "https://docs.gradle.org/current/userguide/securing_dependencies.html"
+      ],
+      "revisions": {
+        "pitest": "fa5a80c81f167a343f98e91c0b1e94b8c5b6f9af"
+      },
+      "packages": {
+        "gradle": "9.9.4",
+        "org.jetbrains.kotlin.multiplatform": "2.5.0",
+        "org.jetbrains.kotlinx.kover": "0.9.11",
+        "io.gitlab.arturbosch.detekt": "1.23.8",
+        "io.gitlab.arturbosch.detekt:detekt-cli": "1.23.8",
+        "org.pitest:pitest-command-line": "1.30.2",
+        "pmd": "7.30.0",
+        "com.pinterest.ktlint:ktlint-cli": "1.8.0",
+        "io.kotest:kotest-property": "6.2.7",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-test": "1.11.0"
+      },
+      "revision_evidence": "Read on 2026-12-13 in the documentation, in PIT's README at the commit above and in each tool's command-line help, for commands, flags, report paths and exit codes. With the versions above, on the JVM target of the minimal project, these ran: jvmTest and allTests, the Kover reports, detekt through the plugin and the CLI, PMD CPD, the PIT task, ktlint, a kotest seed, dependency locking and verification metadata. gradle-pitest-plugin was left out because the Kotlin Multiplatform plugin refuses the java plugin it needs. org.pitest:pitest-junit5-plugin was found on Maven Central (1.2.3) and not run. Maestro, OSV-Scanner and the Compose UI tests did not run. That crapper, dryer and mutator read no Kotlin comes from their source at the commits under unclebob-metric-tools.",
+      "license": "Facts cited; no text copied.",
+      "destinations": ["kmp"]
+    },
+    {
+      "id": "android-docs",
+      "urls": [
+        "https://developer.android.com/training/articles/security-config",
+        "https://developer.android.com/studio/write/lint",
+        "https://developer.android.com/privacy-and-security/keystore",
+        "https://developer.android.com/develop/ui/compose/accessibility/testing"
+      ],
+      "revision_evidence": "Read on 2026-12-13 for the cleartext default and the network security configuration, Android Lint's abortOnError and baseline, the Android Keystore system and the Compose accessibility checks. Nothing ran: there was no Android SDK in this environment.",
+      "license": "Facts cited; no text copied.",
+      "destinations": ["kmp"]
+    },
+    {
+      "id": "swift-packages",
+      "urls": [
+        "https://github.com/swiftlang/swift-package-manager",
+        "https://github.com/swiftlang/swift-format",
+        "https://github.com/realm/SwiftLint",
+        "https://github.com/x-sheep/swift-property-based"
+      ],
+      "revisions": {
+        "swift-package-manager": "d3981a709cca4a739cde8762fb5fa38e7aee888b",
+        "swift-format": "bad6948820441bebeb00349c323a6b8fa70ac298",
+        "SwiftLint": "24491f8d3795dc57a60a3883adf22988a773f1d4",
+        "swift-property-based": "fbc0b8b83afc91e159ed62ba2024da8029ab7c97"
+      },
+      "revision_evidence": "Cloned on 2026-12-13. SwiftPM at tag swift-6.4.3-RELEASE: the swift test and show-dependencies commands, PackageDescription's build settings, the tools-version rules, the workspace configuration and the documentation on resolving versions. swift-format at main: README. SwiftLint at main: README and the arguments of its lint command. PropertyBased at tag 2.1: README, Package.swift and the fixed seed trait. How crapper, dryer and mutator handle Swift comes from their source at the commits under unclebob-metric-tools. Nothing was built or run: download.swift.org was not reachable, so there was no Swift toolchain, and Xcode does not run on Linux.",
+      "license": "SwiftPM and swift-format are Apache-2.0; SwiftLint and PropertyBased are MIT. Facts cited; no text copied.",
+      "destinations": ["swift"]
+    },
+    {
+      "id": "swift-apple-docs",
+      "urls": [
+        "https://www.swift.org/blog/swift-6.2-released/",
+        "https://developer.apple.com/documentation/testing/migratingfromxctest",
+        "https://developer.apple.com/documentation/xcode/running-tests-and-interpreting-results",
+        "https://developer.apple.com/documentation/xcode/determining-how-much-code-your-tests-cover",
+        "https://developer.apple.com/documentation/xcode/xcode-command-line-tool-reference",
+        "https://developer.apple.com/library/archive/technotes/tn2339/_index.html",
+        "https://developer.apple.com/documentation/xcuiautomation/xcuiapplication",
+        "https://developer.apple.com/documentation/xcuiautomation/xcuiapplication/performaccessibilityaudit(for:_:)",
+        "https://developer.apple.com/documentation/accessibility/performing-accessibility-audits-for-your-app",
+        "https://developer.apple.com/documentation/swiftui/view/accessibilityidentifier(_:)",
+        "https://developer.apple.com/documentation/observation/observable()",
+        "https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads",
+        "https://developer.apple.com/documentation/security/storing-keys-in-the-keychain"
+      ],
+      "revision_evidence": "Read on 2026-12-13, the Apple pages through their Markdown renditions, for Swift 6.2's isolation options, the differences between Swift Testing and XCTest, xcodebuild's test options and destinations, coverage in Xcode, XCUIApplication and its accessibility audit, accessibility identifiers, the Observable macro, App Transport Security and the Keychain. None of it ran: Xcode and the iOS Simulator need macOS.",
+      "license": "Facts cited; no text copied.",
+      "destinations": ["swift"]
     }
   ]
 }

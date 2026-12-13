@@ -15,6 +15,8 @@ Una fuente editable para OpenCode, Claude Code y Codex CLI: skills bajo demanda 
 | `supabase` | Migraciones, RLS con tests pgTAP, lint, tipos generados y claves de Supabase | «Escribe la política RLS de pedidos con su test» |
 | `compose` | Validación, healthchecks, secretos, perfiles, endurecimiento y entornos de prueba con Docker Compose | «Prepara un entorno de tests con la base de datos» |
 | `astro` | Comandos y trampas de Astro en cada fase: Vitest con la Container API, Playwright, cobertura, CRAP, mutación, `astro check`, ESLint y puntos sensibles de seguridad y UI | «Añade un test de aceptación para esta página» |
+| `kmp` | Comandos y trampas de Kotlin Multiplatform en cada fase: tests en `commonTest`, Kover, CRAP con detekt y Kover, CPD, mutación con PIT, kotest-property, ktlint, Compose UI tests, Maestro y dependencias de Gradle | «Añade un test de propiedades a este codec compartido» |
+| `swift` | Comandos y trampas de Swift en cada fase: Swift Testing, `xcodebuild`, cobertura, crapper, dryer y mutator, PropertyBased, swift-format, SwiftLint, concurrencia, Keychain y ATS | «Mide el CRAP de la app de iOS» |
 | `pipeline` | Pasa una issue de It's a Plan por los agentes por fase del proyecto | «Pasa WEB-42 por el paquete de 6» |
 
 La revisión normal es ligera. La exhaustiva/Thermos es explícita y realiza dos pasadas (corrección/seguridad y mantenibilidad), con un informe sin hallazgos repetidos. Sola las hace en serie, sin independencia entre revisores; en la tubería las hacen dos reviewer en paralelo.

@@ -2,6 +2,33 @@
 
 Cada ejecución queda con su fecha. La más reciente va primero.
 
+## 2026-12-13: skills móviles (kmp y swift)
+
+Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13 y OpenJDK 21.0.13. Rama `skills-movil`, sobre `agentes-por-fase` en a5b68f6, sesión 5. Las pruebas de KMP corrieron en un proyecto mínimo escrito a mano en un directorio temporal fuera del repositorio: Gradle 9.9.4, Kotlin 2.5.0 y un módulo `shared` con solo el target `jvm()`, con el plugin aplicado por alias del catálogo de versiones.
+
+### Resultados ejecutados
+
+- `python manage.py validate`: catorce skills y ninguna planificada; las descripciones de `kmp` y `swift` cumplen la regla de YAML plano.
+- `python -m unittest discover -s tests -v`: **50 tests** en verde con Python 3.11, 3.12 y 3.13. El nuevo cubre un fallo de detección: la búsqueda de `multiplatform` en `build.gradle.kts` distinguía mayúsculas, así que `alias(libs.plugins.kotlinMultiplatform)` daba «Stacks: none». `detect_stacks` ya no las distingue; `kmp` es el único stack con `contains`.
+- `allTests` corre 7 tests en 4 clases de `commonTest`, todos en verde: unitarios, de aceptación y de propiedades con kotest-property 6.2.7 y kotlinx-coroutines-test 1.11.0, sobre JUnit 4 en la JVM. `--tests '*PropertyTest'` corre solo las dos clases de propiedades. `checkAll(PropTestConfig(seed = 42), ...)` compila con un aviso de opt-in de `@ExperimentalKotest`.
+- Kover 0.9.11: `koverXmlReport` y `koverHtmlReport` escriben en `shared/build/reports/kover/`. El XML da contadores INSTRUCTION, BRANCH y LINE por método, sin números de línea; la clase de un archivo de plataforma sale como `Platform_jvmKt` y los constructores como `<init>`.
+- detekt 1.23.8: la tarea `detekt` del plugin da NO-SOURCE en el módulo multiplataforma hasta añadir `source.setFrom("src")`. La CLI con una configuración que solo activa `CyclomaticComplexMethod` aplica solo esa regla, informa desde el umbral incluido (umbral 6 lista una función de complejidad 6, umbral 7 no) y termina con 2 si hay hallazgos. Con `--build-upon-default-config` saltan además reglas por defecto como `MagicNumber`. El CRAP de `references/measures.md` se calculó a mano cruzando esa lista con el contador LINE de Kover.
+- PMD 7.30.0, CPD con `--language kotlin`: con `--minimum-tokens 30` encuentra la copia plantada, 5 líneas y 37 tokens, y termina con 4; con 100 no encuentra nada y termina con 0. La copia tiene 9 líneas, pero un parámetro renombrado corta la coincidencia, y `--ignore-identifiers` y `--ignore-literals` no cambian el resultado en Kotlin.
+- PIT 1.30.2 por línea de comandos, en la tarea `JavaExec` de `references/measures.md`: 20 mutantes, 18 muertos, 2 sin cobertura y ningún superviviente. Con `-PpitestTargets='demo.Pricing*'`, 10 de 10 muertos. Sin `--targetTests`, PIT solo corría los tests que encajan con `--targetClasses`. gradle-pitest-plugin no se puede aplicar, porque el plugin de Kotlin Multiplatform rechaza el plugin `java` que necesita («'java' Plugin Incompatible»), y `--historyInputLocation` se detiene con «no history plugin has been installed».
+- ktlint 1.8.0 sobre una copia de las fuentes: el lint termina con 1 y resume las reglas incumplidas; `--format` corrige todas, y el lint siguiente termina con 0.
+- Dependencias: `dependencyLocking { lockAllConfigurations() }` y `./gradlew :shared:dependencies --write-locks` escriben `shared/gradle.lockfile` (140 líneas). Con una versión menor en el catálogo, Gradle resolvió la bloqueada sin fallar. `./gradlew --write-verification-metadata sha256 help` escribe `gradle/verification-metadata.xml` con 158 componentes. La última ejecución de tests, Kover, detekt y PIT pasa con los dos archivos en su sitio.
+- Home aislado: `install`, `check` y `uninstall` con `--client all` sin errores; las catorce skills llegan a los tres clientes, y `uninstall` solo deja el estado del instalador.
+- `manage.py agents --pack 6 --client claude --client codex` en cuatro proyectos de prueba: el plugin por alias da `kmp`, `Package.swift` da `swift`, un módulo con `kotlin("multiplatform")` junto a `iosApp/iosApp.xcodeproj` da los dos, y un Gradle con `kotlin("jvm")` no da ninguno. Coder, cleaner, architect, hardener, qa y reviewer cargan los stacks detectados, igual en Claude que en Codex, y el specifier ninguno. Los 7 TOML de Codex de cada proyecto se parsean con `tomllib`.
+- Las secuencias de seis palabras que las páginas nuevas comparten con los README de PropertyBased, swift-format, SwiftLint, PIT, crapper, dryer y mutator y con la documentación de SwiftPM son comandos, rutas y la declaración del paquete. Tres frases de `swift` que repetían los README de dryer y mutator se reescribieron.
+
+### Límites y comprobaciones pendientes
+
+- No se construyó ningún target de Android, iOS ni Kotlin/Native: el proxy del entorno respondió 403 a download.jetbrains.com, de donde Kotlin/Native descarga su toolchain, y no había SDK de Android. `iosSimulatorArm64Test`, `connectedAndroidTest`, Android Lint, la configuración de seguridad de red, `enableAccessibilityChecks()` y los Compose UI tests salen de la documentación.
+- Nada de `swift` se ejecutó: download.swift.org respondió 403, así que no hubo toolchain de Swift, y Xcode y el simulador necesitan macOS. Lo que dice la skill sale del código de SwiftPM 6.4.3, swift-format, SwiftLint y PropertyBased 2.1, de la documentación de Swift y de Apple, y del código de crapper, dryer y mutator en los commits de `sources.json`. Queda para un piloto en un Mac: `swift test` con cobertura, la receta de `xccov`, crapper, dryer y mutator sobre Swift, swift-format, SwiftLint y la auditoría de accesibilidad.
+- crapper, dryer y mutator no leen Kotlin: no tienen `.kt` en sus tablas de extensiones. La skill `kmp` usa detekt, Kover, CPD y PIT en su lugar, y no hay herramienta que calcule el CRAP de Kotlin de una vez.
+- Maestro, OSV-Scanner y `pitest-junit5-plugin` no se instalaron; sus comandos y opciones salen de su documentación y, en el caso del plugin, de Maven Central (1.2.3).
+- `tests/behavior-cases.json` suma dos escenarios de `kmp` y dos de `swift`, 38 en total, como comprobación editorial.
+
 ## 2026-12-13: integración de la rama web
 
 Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13, y PyYAML 6.0.3 solo para contrastar. `agentes-por-fase` avanza sin fusión hasta `skills-web` en 68a1ae4.

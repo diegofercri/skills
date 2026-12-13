@@ -12,12 +12,11 @@
     "go": {"layer": "stack"},
     "supabase": {"layer": "stack"},
     "compose": {"layer": "stack"},
-    "astro": {"layer": "stack"}
+    "astro": {"layer": "stack"},
+    "kmp": {"layer": "stack"},
+    "swift": {"layer": "stack"}
   },
-  "planned": {
-    "kmp": {"layer": "stack", "session": 5},
-    "swift": {"layer": "stack", "session": 5}
-  },
+  "planned": {},
   "retired": [],
   "ui_skill": "ui-quality",
   "stacks": {

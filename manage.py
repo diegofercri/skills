@@ -364,8 +364,9 @@ def detect_stacks(project, catalog):
         for pattern in stack['detect']:
             hits = sorted(project.glob(pattern))
             if 'contains' in stack:
+                needle = stack['contains'].lower()
                 hits = [path for path in hits if path.is_file()
-                        and stack['contains'] in path.read_text(encoding='utf-8', errors='replace')]
+                        and needle in path.read_text(encoding='utf-8', errors='replace').lower()]
             if hits:
                 found.append(name)
                 break

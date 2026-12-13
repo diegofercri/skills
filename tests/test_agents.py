@@ -224,6 +224,11 @@ class AgentTests(unittest.TestCase):
         (self.project / 'build.gradle.kts').write_text('plugins { kotlin("jvm") }\n')
         self.assertEqual(m.detect_stacks(self.project, m.load_catalog(self.root)), [])
 
+    def test_multiplatform_plugin_from_the_version_catalog_is_detected(self):
+        (self.project / 'shared').mkdir()
+        (self.project / 'shared/build.gradle.kts').write_text('plugins { alias(libs.plugins.kotlinMultiplatform) }\n')
+        self.assertEqual(m.detect_stacks(self.project, m.load_catalog(self.root)), ['kmp'])
+
     def test_catalog_errors_are_reported(self):
         cases = [
             (lambda c: c['activities']['clean']['skills'].append('unknown'), 'undeclared skill unknown'),
