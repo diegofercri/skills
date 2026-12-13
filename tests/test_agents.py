@@ -67,15 +67,17 @@ class AgentTests(unittest.TestCase):
         change(catalog)
         path.write_text(json.dumps(catalog), encoding='utf-8')
 
-    def build_skill(self, name):
-        """Turn a planned skill into a built one, as a later session will."""
-        folder = self.root / 'skills' / name
-        folder.mkdir()
-        (folder / 'SKILL.md').write_text(f'---\nname: {name}\ndescription: Test skill {name}.\n---\n\n# {name}\n', encoding='utf-8')
+    def add_stack(self, name, ui, built):
+        """Declare a stack the real catalog lacks, so these tests hold whichever stack skills exist."""
+        if built:
+            folder = self.root / 'skills' / name
+            folder.mkdir()
+            (folder / 'SKILL.md').write_text(f'---\nname: {name}\ndescription: Test skill {name}.\n---\n\n# {name}\n', encoding='utf-8')
 
-        def move(catalog):
-            catalog['skills'][name] = catalog['planned'].pop(name)
-        self.edit_catalog(move)
+        def declare(catalog):
+            catalog['skills' if built else 'planned'][name] = {'layer': 'stack'}
+            catalog['stacks'][name] = {'skill': name, 'ui': ui, 'detect': [f'{name}.toml']}
+        self.edit_catalog(declare)
 
     def test_packs_keep_the_swarm_forge_role_scopes(self):
         catalog = m.validate(self.root)
@@ -110,21 +112,22 @@ class AgentTests(unittest.TestCase):
         self.assertNotIn('\ntools:', self.text('coder'))
 
     def test_planned_skills_are_left_out_and_reported(self):
-        _, missing = self.generate('6', clients=['claude'], stacks=['go'])
-        self.assertEqual(missing, ['go'])
-        self.assertNotIn('go', self.preloaded('coder'))
+        self.add_stack('example', ui=False, built=False)
+        _, missing = self.generate('6', clients=['claude'], stacks=['example'])
+        self.assertEqual(missing, ['example'])
+        self.assertNotIn('example', self.preloaded('coder'))
         self.assertEqual(self.preloaded('hardener'), ['testing', 'code-quality', 'security'])
-        self.assertIn('Not in the catalog yet: go.', self.text('hardener'))
+        self.assertIn('Not in the catalog yet: example.', self.text('hardener'))
 
     def test_stack_and_ui_skills_follow_the_phase(self):
-        self.build_skill('astro')
-        _, missing = self.generate('6', clients=['claude'], stacks=['astro'])
-        self.assertNotIn('astro', missing)
-        self.assertEqual(self.preloaded('coder'), ['code-quality', 'architecture', 'testing', 'ui-quality', 'astro'])
+        self.add_stack('example-ui', ui=True, built=True)
+        _, missing = self.generate('6', clients=['claude'], stacks=['example-ui'])
+        self.assertNotIn('example-ui', missing)
+        self.assertEqual(self.preloaded('coder'), ['code-quality', 'architecture', 'testing', 'ui-quality', 'example-ui'])
         self.assertEqual(self.preloaded('specifier'), ['testing', 'ui-quality'])
-        self.assertEqual(self.preloaded('cleaner'), ['code-quality', 'refactoring', 'testing', 'astro'])
-        self.assertEqual(self.preloaded('qa'), ['testing', 'ui-quality', 'astro'])
-        self.assertEqual(self.preloaded('reviewer'), ['review', 'security', 'code-quality', 'architecture', 'ui-quality', 'astro'])
+        self.assertEqual(self.preloaded('cleaner'), ['code-quality', 'refactoring', 'testing', 'example-ui'])
+        self.assertEqual(self.preloaded('qa'), ['testing', 'ui-quality', 'example-ui'])
+        self.assertEqual(self.preloaded('reviewer'), ['review', 'security', 'code-quality', 'architecture', 'ui-quality', 'example-ui'])
 
     def test_codex_agents_disable_the_other_catalog_skills(self):
         if tomllib is None:
