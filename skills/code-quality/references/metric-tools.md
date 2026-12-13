@@ -1,0 +1,33 @@
+# Metric tools
+
+Robert C. Martin's [crapper](https://github.com/unclebob/crapper), [dryer](https://github.com/unclebob/dryer) and [mutator](https://github.com/unclebob/mutator) measure CRAP, duplication and mutation with one set of rules for Clojure, Java, Go, TypeScript, Rust, Python and Swift. They do not read Kotlin. Each stack skill says whether they apply and which test and coverage commands they run for its language. [Measures](measures.md) and [properties and mutation](../../testing/references/properties-and-mutation.md) say how to read the results.
+
+## Setup
+
+- Clone the three repositories into one parent folder: mutator takes its function names from `../crapper`.
+- They need Python 3.11 or later. The first run of each launcher creates a `.venv` beside it and installs the tool there.
+- Run a launcher from the project root, or pass `--root <path>`. Results go to `.metrics/` in that root, and coverage reports and mutation workers go to `target/`. Keep `target/` out of version control.
+- They skip dependency folders, build output and test code. The stack skill notes what that means for its language.
+- `--changed` takes the files that `git status` reports, so it sees uncommitted work only. To measure everything a card changed, pass the files as paths, for example from `git diff --name-only <base>...HEAD`.
+
+## crapper
+
+- `crapper` reruns the language's coverage command, prints every function worst first and writes `.metrics/crap.edn`.
+- Narrow a run with paths, a fragment of a path, or `--changed`.
+- `--threshold <n>` exits with status 2 when the worst score is above `n`, which makes it a gate.
+- `--use-existing-coverage` reads reports already on disk, `--coverage-command <cmd>` replaces the default coverage command, and `--no-coverage` measures complexity alone.
+- A missing coverage tool or a failing test run scores that language at 0% and still writes the snapshot. Read the run's output before you trust a score.
+
+## dryer
+
+- `dryer` prints candidate pairs, closest first, and writes `.metrics/dry.edn`. Each pair is a candidate to judge, not a defect.
+- Narrow it like crapper. `--threshold` sets the minimum similarity (0.82 by default); `--min-lines` (4) and `--min-nodes` (20) drop small forms before comparing.
+
+## mutator
+
+- The first run on a tree executes every covered mutant, so start with the file you are working on: `mutator path/to/file`.
+- Later runs are differential: they rerun survivors and every site in a function whose text changed. `--mutate-all` reruns everything.
+- Lines the coverage report does not reach are not mutated. `--no-coverage` treats every site as covered.
+- `--scan` lists the sites without running tests, `--test-command <cmd>` replaces the default test command, `--max-workers <n>` caps the mutants run at once, and `--verbose` prints each test command and mutant.
+- Exit status 0 means every executed mutant was killed, 2 that the baseline tests failed, and 3 that a mutant survived. A failed baseline leaves the snapshot as it was.
+- Snapshots live in `.metrics/mutate/<namespace>.edn` and make the next run differential. Keep them between runs, in version control when agents start from fresh clones, and never edit them by hand. An interrupted run leaves a backup under `target/mutator-backup/`, which the next run restores.

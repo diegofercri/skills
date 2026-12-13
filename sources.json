@@ -78,6 +78,22 @@
       "revision_evidence": "Read on 2026-12-13 for thresholds and criteria only.",
       "license": "Facts cited; no text copied.",
       "destinations": ["ui-quality"]
+    },
+    {
+      "id": "unclebob-metric-tools",
+      "urls": [
+        "https://github.com/unclebob/crapper",
+        "https://github.com/unclebob/dryer",
+        "https://github.com/unclebob/mutator"
+      ],
+      "revisions": {
+        "crapper": "fdd0c01387e4211c74b23c2cdd11c06d90883838",
+        "dryer": "ad371d460854b937039410d2c3889a4da94a753a",
+        "mutator": "264dc965fa79b60942018143e7e323b517635a69"
+      },
+      "revision_evidence": "Cloned on 2026-12-13; READMEs and command-line help read at these commits. Not executed in this environment.",
+      "license": "BSD Zero Clause. Usage facts restated; no text copied.",
+      "destinations": ["code-quality"]
     }
   ]
 }

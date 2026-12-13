@@ -8,6 +8,8 @@ A property test checks a law over many generated inputs. Look for the laws the c
 
 A mutation tool changes the code in small ways and checks that some test fails. A surviving mutant marks behavior that no test pins down.
 
+The stack skill names the mutation tool for the project. [Metric tools](../../code-quality/references/metric-tools.md) describes mutator, which several stacks share.
+
 - Mutate differentially: the tool stores the results of earlier runs and reruns only survivors and the sites in changed code. Work one file at a time. Keep the stored results through file splits, and never edit or discard them by hand.
 - For each relevant survivor, add or sharpen a test that fails for that mutant. An equivalent or unreachable mutant needs a written reason, never a test written only to kill it.
 - Keep tests written for mutation apart from unit and acceptance tests.

@@ -2,6 +2,8 @@
 
 A measure points at code worth reading. It does not decide on its own what to change.
 
+The stack skill says which tool produces each measure for the project. [Metric tools](metric-tools.md) covers crapper, dryer and mutator, which several stacks share.
+
 ## CRAP
 
 CRAP combines a function's cyclomatic complexity (CC) with the share of it that tests cover: CRAP = CC² × (1 − coverage)³ + CC, with coverage between 0 and 1. A fully covered function scores its complexity and an uncovered one scores CC² + CC, so a high score has two causes with different fixes:
