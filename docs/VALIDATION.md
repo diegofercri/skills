@@ -2,6 +2,29 @@
 
 Cada ejecución queda con su fecha. La más reciente va primero.
 
+## 2026-12-13: skills de backend
+
+Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13, Go 1.24.7, Docker Compose v5.7.1 sin daemon y PostgreSQL 16.15. Rama `agentes-por-fase`, sesión 3.
+
+### Resultados ejecutados
+
+- `python manage.py validate`: once skills y tres planificadas (astro, kmp y swift).
+- `python -m unittest discover -s tests -v`: **48 tests** en verde con Python 3.11, 3.12 y 3.13. Los dos tests de stacks ya no dependen de qué skills de stack existen: declaran un stack ficticio en su catálogo temporal.
+- Go, en un módulo mínimo: `go test -race -cover`, `go test -coverprofile` con `go tool cover -func`, `go vet`, `gofmt -l`, `go mod tidy -diff` y un fuzz test con `-fuzz` y `-fuzztime`. Con varios paquetes, `-fuzz` falla con «cannot use -fuzz flag with multiple packages». Con `go 1.21` en `go.mod` los cierres comparten la variable del bucle y con `go 1.22` no, y un puntero nil devuelto como `error` no es nil. El código de `cmd/go` confirma que `go tool` encuentra una herramienta de `go.mod` por el último elemento de su ruta.
+- Supabase: las reglas de RLS y el test de `skills/supabase/references/rls.md` corrieron en PostgreSQL 16.15 con pgTAP y `pg_prove`, con `auth.uid()` simulado como en Supabase a partir de `request.jwt.claim.sub`: 5 de 5 en verde. Sin política de `select`, un `update` no cambia ninguna fila, y un `with check` violado lanza `42501`. Con el `with check` aflojado, el test falla.
+- Compose, con un archivo de ejemplo: `docker compose config --quiet` termina con estado 1 si falta una variable `${VAR:?}` o si una condición de `depends_on` está mal escrita, y avisa de que el atributo `version` está obsoleto. Los servicios con perfil quedan fuera salvo con `--profile`, `-p` cambia el nombre del proyecto, un segundo `-f` sobrescribe valores y `!reset []` vacía una lista heredada. `--lock-image-digests` necesita el daemon.
+- Home aislado: `install`, `check` y `uninstall` con `--client all` sin errores; las once skills llegan a los tres clientes.
+- `manage.py agents --pack 6` en un proyecto con `go.mod`, `supabase/config.toml` y `compose.yaml`: detecta los tres stacks sin avisos de skills planificadas. Coder, cleaner, architect, hardener, qa y reviewer precargan go, supabase y compose; el specifier, solo testing. Los 7 TOML de Codex se parsean con `tomllib`.
+- Ninguna secuencia de seis palabras de las skills nuevas coincide con swarm-forge ni con los README de crapper, dryer y mutator, salvo URLs y la lista de lenguajes.
+
+### Límites y comprobaciones pendientes
+
+- crapper, dryer y mutator no se ejecutaron: el modo de permisos de la sesión bloqueó crear su entorno virtual e instalar sus dependencias. Sus flags y códigos de salida salen de sus README y de la ayuda de su CLI en los commits de `sources.json`. Quedan para el piloto.
+- La CLI de Supabase no se ejecutó, y `supabase start` necesita Docker. Sus comandos y flags salen de la referencia de la CLI v3; el test de RLS corrió en PostgreSQL sin el stack de Supabase.
+- Sin daemon de Docker no se arrancó ningún servicio. `up --wait`, `--exit-code-from` y `down` se comprobaron solo en la ayuda local y en la documentación, que no coinciden: la ayuda de v5.7.1 dice que `--wait` implica `--detach` y la web que transmite los logs salvo con `--detach`. Por eso la skill usa los dos flags juntos.
+- govulncheck no se instaló ni se ejecutó; su uso y sus códigos de salida salen de pkg.go.dev.
+- `tests/behavior-cases.json` suma seis escenarios, dos por skill, 27 en total, como comprobación editorial.
+
 ## 2026-12-13: criterio por fase
 
 Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13. Rama `agentes-por-fase`, sesión 2.

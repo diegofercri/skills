@@ -11,6 +11,9 @@ Una fuente editable para OpenCode, Claude Code y Codex CLI: skills bajo demanda 
 | `review` | Revisión de cambios sin editar | «Revisa lo staged» o «Revisión exhaustiva contra develop» |
 | `security` | Seguridad en modo guía y auditoría completa solo si se pide (security-audit de Cloudflare) | «Revisa la seguridad de esta subida de archivos» |
 | `ui-quality` | Estados de pantalla, accesibilidad, contraste, layout adaptable y objetivos táctiles | «Comprueba el contraste de este botón» |
+| `go` | Comandos, modismos y trampas de Go en cada fase: tests, cobertura, fuzzing, CRAP, mutación y govulncheck | «Añade un test de fuzzing a este parser» |
+| `supabase` | Migraciones, RLS con tests pgTAP, lint, tipos generados y claves de Supabase | «Escribe la política RLS de pedidos con su test» |
+| `compose` | Validación, healthchecks, secretos, perfiles, endurecimiento y entornos de prueba con Docker Compose | «Prepara un entorno de tests con la base de datos» |
 | `pipeline` | Orquesta los agentes por fase de un proyecto | «Pasa esta tarjeta por el paquete de 6» |
 
 La revisión normal es ligera. La exhaustiva/Thermos es explícita y realiza dos pasadas (corrección/seguridad y mantenibilidad), con un informe sin hallazgos repetidos. Sola las hace en serie, sin independencia entre revisores; en la tubería las hacen dos reviewer en paralelo.

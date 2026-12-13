@@ -8,12 +8,12 @@
     "review": {"layer": "criteria"},
     "security": {"layer": "criteria"},
     "testing": {"layer": "criteria"},
-    "ui-quality": {"layer": "criteria"}
+    "ui-quality": {"layer": "criteria"},
+    "go": {"layer": "stack"},
+    "supabase": {"layer": "stack"},
+    "compose": {"layer": "stack"}
   },
   "planned": {
-    "go": {"layer": "stack", "session": 3},
-    "supabase": {"layer": "stack", "session": 3},
-    "compose": {"layer": "stack", "session": 3},
     "astro": {"layer": "stack", "session": 4},
     "kmp": {"layer": "stack", "session": 5},
     "swift": {"layer": "stack", "session": 5}

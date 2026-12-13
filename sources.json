@@ -94,6 +94,57 @@
       "revision_evidence": "Cloned on 2026-12-13; READMEs and command-line help read at these commits. Not executed in this environment.",
       "license": "BSD Zero Clause. Usage facts restated; no text copied.",
       "destinations": ["code-quality"]
+    },
+    {
+      "id": "go-docs",
+      "urls": [
+        "https://go.dev/doc/go1.24",
+        "https://go.dev/doc/go1.25",
+        "https://go.dev/doc/go1.26",
+        "https://go.dev/doc/go1.27",
+        "https://go.dev/doc/security/fuzz/",
+        "https://go.dev/doc/security/vuln/",
+        "https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck",
+        "https://go.dev/doc/modules/layout",
+        "https://go.dev/wiki/CodeReviewComments",
+        "https://go.dev/doc/database/querying"
+      ],
+      "revision_evidence": "Read on 2026-12-13. Commands, flags and loop-variable and nil-interface behavior also checked with the local go1.24.7 toolchain.",
+      "license": "Facts cited; no text copied.",
+      "destinations": ["go"]
+    },
+    {
+      "id": "supabase-docs",
+      "urls": [
+        "https://supabase.com/docs/reference/cli/introduction",
+        "https://supabase.com/docs/guides/database/testing",
+        "https://supabase.com/docs/guides/database/postgres/row-level-security",
+        "https://supabase.com/docs/guides/database/postgres/testing-row-level-security",
+        "https://supabase.com/docs/guides/database/extensions/pgtap",
+        "https://supabase.com/docs/guides/local-development/cli/testing-and-linting",
+        "https://supabase.com/docs/guides/local-development/declarative-database-schemas",
+        "https://supabase.com/docs/guides/deployment/database-migrations",
+        "https://supabase.com/docs/guides/functions/unit-test",
+        "https://supabase.com/docs/guides/storage/security/access-control",
+        "https://supabase.com/docs/guides/api/api-keys",
+        "https://pgtap.org/documentation.html"
+      ],
+      "revision_evidence": "Read on 2026-12-13, CLI reference for v3. The RLS rules and the pgTAP example ran on PostgreSQL 16.15 with pgTAP and pg_prove, with auth.uid() stubbed; the Supabase CLI itself was not run.",
+      "license": "Facts cited; no text copied.",
+      "destinations": ["supabase"]
+    },
+    {
+      "id": "docker-compose-docs",
+      "urls": [
+        "https://docs.docker.com/compose/reference/config",
+        "https://docs.docker.com/reference/cli/docker/compose/up/",
+        "https://docs.docker.com/reference/compose-file/workload-spec/",
+        "https://docs.docker.com/compose/how-tos/use-secrets/",
+        "https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/"
+      ],
+      "revision_evidence": "Read on 2026-12-13. Validation, interpolation, profiles, file merging and !reset checked with the local Docker Compose v5.7.1, which has no daemon here.",
+      "license": "Facts cited; no text copied.",
+      "destinations": ["compose"]
     }
   ]
 }

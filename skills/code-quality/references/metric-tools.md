@@ -14,9 +14,9 @@ Robert C. Martin's [crapper](https://github.com/unclebob/crapper), [dryer](https
 
 - `crapper` reruns the language's coverage command, prints every function worst first and writes `.metrics/crap.edn`.
 - Narrow a run with paths, a fragment of a path, or `--changed`.
-- `--threshold <n>` exits with status 2 when the worst score is above `n`, which makes it a gate.
+- `--threshold <n>` turns the run into a gate: the exit status is 2 if any function scores above `n`.
 - `--use-existing-coverage` reads reports already on disk, `--coverage-command <cmd>` replaces the default coverage command, and `--no-coverage` measures complexity alone.
-- A missing coverage tool or a failing test run scores that language at 0% and still writes the snapshot. Read the run's output before you trust a score.
+- If the coverage tool is missing or the tests fail, crapper does not stop: it records 0% coverage for that language. Read the run's output before you trust a score.
 
 ## dryer
 
@@ -25,8 +25,8 @@ Robert C. Martin's [crapper](https://github.com/unclebob/crapper), [dryer](https
 
 ## mutator
 
-- The first run on a tree executes every covered mutant, so start with the file you are working on: `mutator path/to/file`.
-- Later runs are differential: they rerun survivors and every site in a function whose text changed. `--mutate-all` reruns everything.
+- A first run over a whole tree runs every covered mutant and takes long. Begin with the file at hand: `mutator path/to/file`.
+- Later runs are differential: they repeat the surviving mutants plus all sites inside functions edited since the last run. `--mutate-all` reruns everything.
 - Lines the coverage report does not reach are not mutated. `--no-coverage` treats every site as covered.
 - `--scan` lists the sites without running tests, `--test-command <cmd>` replaces the default test command, `--max-workers <n>` caps the mutants run at once, and `--verbose` prints each test command and mutant.
 - Exit status 0 means every executed mutant was killed, 2 that the baseline tests failed, and 3 that a mutant survived. A failed baseline leaves the snapshot as it was.
