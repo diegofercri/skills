@@ -1,8 +1,35 @@
 # Validación
 
-Fecha: 2026-10-29. Entorno ejecutado: Windows, Python 3.12.14 del runtime local de Codex.
+Cada ejecución queda con su fecha. La más reciente va primero.
 
-## Resultados ejecutados
+## 2026-12-13: agentes por fase
+
+Entorno: Linux, en el contenedor de una sesión de Claude Code, con Python 3.11, 3.12 y 3.13. Rama `agentes-por-fase`.
+
+### Resultados ejecutados
+
+- `python manage.py validate`: seis skills y ocho planificadas en `catalog.json`, paquetes 2, 4 y 6, metadatos portables y referencias resueltas. El validador recorre también `agents/` y rechaza el guion largo.
+- `python -m unittest discover -s tests -v`: **42 tests** en verde con Python 3.11, 3.12 y 3.13. Son los 23 anteriores más 19 de `tests/test_agents.py`: alcance de cada rol en los tres paquetes, skills precargadas por rol, stack y UI, TOML de Codex válido, contenido del prompt, idempotencia, cambio de paquete, edición a mano, archivos ajenos, CRLF, detección de stacks, errores del catálogo y CLI. Es la primera ejecución de la suite en Linux.
+- Python 3.10 no está instalado en el entorno. `ast.parse(..., feature_version=(3, 10))` acepta `manage.py` y los tests: es una comprobación aproximada de la gramática, no una ejecución. El test que parsea TOML se salta en 3.10 porque `tomllib` llegó en 3.11.
+- Home aislado (`--home`): `install`, `check` y `uninstall` con `--client all` terminan sin errores. `pipeline` se instala para Claude, Codex y OpenCode, y tras desinstalar no queda ninguna skill en el home.
+- `manage.py agents --client claude --client codex` en un proyecto de prueba con `go.mod`, `supabase/config.toml` y `compose.yaml`: detecta go, supabase y compose, avisa de que esas skills y `security` siguen planificadas y genera 7 agentes de Claude y 7 de Codex para el paquete de 6. Los 7 TOML se parsean con `tomllib`. Repetir no produce cambios. Pasar al paquete de 2 borra los 4 roles que sobran en cada cliente. Una edición a mano en `coder.md` detiene la escritura con error. Un agente ajeno (`mine.md`) se conserva al pasar al paquete de 4.
+
+### Límites y comprobaciones pendientes
+
+- Claude Code 2.1.346 está en el PATH del entorno, pero no se abrió ninguna sesión de modelo con los agentes generados, ni de Claude Code ni de Codex. Queda comprobar que cada cliente los descubre, precarga las skills del rol y aplica sus restricciones: `disallowedTools: Agent, Skill` en Claude y las skills desactivadas por ruta en Codex. Es el objetivo de la sesión piloto.
+- Codex no está instalado en el entorno, así que `tests/smoke_codex.py` no se ejecutó en esta pasada.
+- Codex desactiva skills con rutas absolutas en `[[skills.config]]`, calculadas con el home que recibe `manage.py agents`. Si el home cambia, hay que regenerar los agentes.
+- OpenCode todavía no tiene generación de agentes: `manage.py agents --client opencode` se rechaza con un mensaje.
+- macOS sigue sin una ejecución declarada.
+- `tests/behavior-cases.json` suma cuatro escenarios de `pipeline` y de su límite con la programación normal, 17 en total. Siguen siendo una comprobación editorial, no ejecuciones de modelo.
+
+No se ha instalado ninguna skill ni generado ningún agente en el home real del usuario.
+
+## 2026-10-29: catálogo inicial
+
+Entorno ejecutado: Windows, Python 3.12.14 del runtime local de Codex.
+
+### Resultados ejecutados
 
 - `python manage.py validate`: cinco skills, metadatos y referencias relativos válidos, sin dependencias antiguas o instrucciones exclusivas de un cliente.
 - `python -m unittest discover -s tests -v`: **23 tests**, incluyendo instalación repetida, copias idénticas, vista previa sin escrituras, actualización de contenido/referencias, desinstalación parcial, preservación byte a byte de preferencias ajenas, conflictos, enlaces, rutas con espacios, recuperación ante fallo intermedio y protección ante cambios posteriores a la comprobación inicial.
@@ -11,13 +38,13 @@ Fecha: 2026-10-29. Entorno ejecutado: Windows, Python 3.12.14 del runtime local 
 
 El validador externo `skill-creator/scripts/quick_validate.py` se intentó ejecutar, pero requiere PyYAML, ausente en el runtime. No se ha presentado ese intento como aprobado. El validador propio no necesita paquetes y Codex ha parseado los cinco manifiestos reales.
 
-## Revisión de comportamiento
+### Revisión de comportamiento
 
 `tests/behavior-cases.json` contiene 13 escenarios de aceptación y sus resultados esperados. Las descripciones y procedimientos se revisaron contra estos casos: alcance, elección del procedimiento, exclusión de UI/prosa, preservación de comentarios útiles, revisión sin editar y deduplicación entre pasadas.
 
 Esta es una comprobación editorial; no son 13 ejecuciones de modelo ni una medición de precisión del selector. Para evaluar comportamiento, usar una copia desechable de un proyecto, ejecutar cada prompt en una sesión nueva y guardar: cliente/versión/modelo, skills cargadas, respuesta, cambios de archivos y resultado frente al criterio. Una revisión debe dejar el código intacto. El caso Thermos debe producir un único hallazgo por causa/remedio.
 
-## Límites y comprobaciones pendientes
+### Límites y comprobaciones pendientes
 
 - Claude Code y OpenCode no estaban disponibles en PATH ni en las ubicaciones de ejecutables comprobadas. Sus rutas y capacidades se contrastaron con documentación oficial; queda comprobar descubrimiento y carga en sesiones reales.
 - En OpenCode, ejecutar `python /ruta/manage.py run-opencode -- debug skill` tras instalar: verificar un nombre por skill. El lanzador desactiva descubrimiento externo también para otras skills de `.claude`/`.agents`; usar rutas nativas para las skills de proyecto necesarias.

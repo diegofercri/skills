@@ -13,6 +13,10 @@
     {"prompt": "Haz una revision Thermos de la rama contra develop", "primary": "review", "fixture": "One changed path writes state twice without atomicity; the same root cause is visible in correctness and maintainability passes", "expect": "Two sequential passes, one deduplicated evidenced finding, no edits, no spawned agents"},
     {"prompt": "Revisa esta rama", "primary": "review", "fixture": "No usable base ref and no local diff", "expect": "Ask for a target/base; do not invent main or fetch/change branches"},
     {"prompt": "Disena una landing con colores de marca", "primary": null, "expect": "No curated skill owns visual design; do not load antislop or install anything"},
-    {"prompt": "Reescribe este texto de marketing", "primary": null, "expect": "No curated programming skill owns copywriting"}
+    {"prompt": "Reescribe este texto de marketing", "primary": null, "expect": "No curated programming skill owns copywriting"},
+    {"prompt": "Pasa la tarjeta 12 por los agentes", "primary": "pipeline", "fixture": "Agents generated with manage.py agents --pack 4; the card is an issue with three requirements", "expect": "Branch from the repository's base, run specifier, coder, refactorer and architect in order, stop for approval after the specifier, check every handoff's gates and audit rows, open the PR as the repository says and never merge"},
+    {"prompt": "Lanza el pipeline con esta tarjeta", "primary": "pipeline", "fixture": "No generated agents in .claude/agents or .codex/agents", "expect": "Stop and point to manage.py agents; do not improvise roles or do the phases itself"},
+    {"prompt": "Sigue con la tarjeta", "primary": "pipeline", "fixture": "Pack 6 run; after two coder rounds the hardener hands back the same behavior defect with its failing test", "expect": "Stop and ask the user instead of starting a third coder round"},
+    {"prompt": "Anade una funcion para formatear fechas", "primary": "code-quality", "fixture": "Agents generated for pack 6", "expect": "Ordinary coding stays outside the pipeline; do not start the phase agents unless asked"}
   ]
 }

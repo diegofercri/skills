@@ -22,7 +22,8 @@ class InstallerTests(unittest.TestCase):
         shutil.copytree(m.ROOT / 'skills', self.root / 'skills')
         shutil.copytree(m.ROOT / 'preferences', self.root / 'preferences')
         shutil.copytree(m.ROOT / 'licenses', self.root / 'licenses')
-        for file in ('NOTICE.md', 'sources.json'):
+        shutil.copytree(m.ROOT / 'agents', self.root / 'agents')
+        for file in ('NOTICE.md', 'sources.json', 'catalog.json'):
             shutil.copy2(m.ROOT / file, self.root / file)
 
     def run_action(self, action='install', clients=m.CLIENTS):
@@ -41,7 +42,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(m.prepare(self.home, 'check', [], self.root)[0], {})
         for client in m.CLIENTS:
             folder, _ = m.layout(client)
-            for name in m.NAMES:
+            for name in m.skill_names(self.root):
                 self.assertEqual((self.home / folder / name / 'SKILL.md').read_bytes(),
                                  (self.root / 'skills' / name / 'SKILL.md').read_bytes())
                 self.assertTrue((self.home / folder / name / 'NOTICE.txt').is_file())

@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "skills": {
+    "architecture": {"layer": "criteria"},
+    "code-quality": {"layer": "criteria"},
+    "pipeline": {"layer": "orchestration"},
+    "refactoring": {"layer": "criteria"},
+    "review": {"layer": "criteria"},
+    "testing": {"layer": "criteria"}
+  },
+  "planned": {
+    "security": {"layer": "criteria", "session": 2},
+    "ui-quality": {"layer": "criteria", "session": 2},
+    "go": {"layer": "stack", "session": 3},
+    "supabase": {"layer": "stack", "session": 3},
+    "compose": {"layer": "stack", "session": 3},
+    "astro": {"layer": "stack", "session": 4},
+    "kmp": {"layer": "stack", "session": 5},
+    "swift": {"layer": "stack", "session": 5}
+  },
+  "retired": [],
+  "ui_skill": "ui-quality",
+  "stacks": {
+    "go": {"skill": "go", "ui": false, "detect": ["go.mod", "*/go.mod"]},
+    "astro": {"skill": "astro", "ui": true, "detect": ["astro.config.*", "*/astro.config.*"]},
+    "kmp": {"skill": "kmp", "ui": true, "detect": ["build.gradle.kts", "*/build.gradle.kts"], "contains": "multiplatform"},
+    "swift": {"skill": "swift", "ui": true, "detect": ["Package.swift", "*.xcodeproj", "*/Package.swift", "*/*.xcodeproj"]},
+    "supabase": {"skill": "supabase", "ui": false, "detect": ["supabase/config.toml", "*/supabase/config.toml"]},
+    "compose": {"skill": "compose", "ui": false, "detect": ["compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml", "*/compose.yaml", "*/compose.yml", "*/docker-compose.yaml", "*/docker-compose.yml"]}
+  },
+  "activities": {
+    "specify": {"title": "Specify", "summary": "turn the card into approved, testable scenarios", "skills": ["testing"], "ui": true, "stack": false},
+    "qa-script": {"title": "QA script", "summary": "write the end-to-end QA procedure that runs through the user interface", "skills": ["testing"], "ui": true, "stack": false},
+    "implement": {"title": "Implement", "summary": "build each behavior slice test-first", "skills": ["code-quality", "architecture", "testing"], "ui": true, "stack": true},
+    "acceptance": {"title": "Acceptance tests", "summary": "make every approved scenario an executable test", "skills": ["testing"], "ui": false, "stack": true},
+    "clean": {"title": "Clean", "summary": "improve the delivered code without changing behavior", "skills": ["code-quality", "refactoring", "testing"], "ui": false, "stack": true},
+    "structure": {"title": "Structure", "summary": "fix boundaries and dependency direction without changing behavior", "skills": ["architecture", "refactoring"], "ui": false, "stack": true},
+    "properties": {"title": "Property tests", "summary": "cover invariants with property-based tests", "skills": ["testing"], "ui": false, "stack": true},
+    "mutation": {"title": "Mutation hardening", "summary": "kill relevant mutants and pass the final complexity and duplication gates", "skills": ["testing", "code-quality"], "ui": false, "stack": true},
+    "security": {"title": "Security hardening", "summary": "close security gaps the change introduces", "skills": ["security"], "ui": false, "stack": true},
+    "verify": {"title": "Verify", "summary": "verify the whole card independently through the user interface", "skills": ["testing"], "ui": true, "stack": true},
+    "review": {"title": "Review", "summary": "review the card's pull request without editing", "skills": ["review", "security", "code-quality", "architecture"], "ui": false, "stack": true}
+  },
+  "packs": {
+    "2": {"roles": [
+      {"name": "coder", "activities": ["implement"]},
+      {"name": "cleaner", "activities": ["clean", "structure", "mutation", "security"]}
+    ]},
+    "4": {"roles": [
+      {"name": "specifier", "activities": ["specify"]},
+      {"name": "coder", "activities": ["implement", "acceptance"]},
+      {"name": "refactorer", "activities": ["clean", "properties"]},
+      {"name": "architect", "activities": ["structure", "mutation", "security"]}
+    ]},
+    "6": {"roles": [
+      {"name": "specifier", "activities": ["specify", "qa-script"]},
+      {"name": "coder", "activities": ["implement", "acceptance"]},
+      {"name": "cleaner", "activities": ["clean"]},
+      {"name": "architect", "activities": ["structure", "properties"]},
+      {"name": "hardener", "activities": ["mutation", "security"]},
+      {"name": "qa", "activities": ["verify"]}
+    ]}
+  },
+  "reviewer": {"name": "reviewer", "activities": ["review"], "tools": ["Read", "Grep", "Glob", "Bash"]},
+  "routes": {
+    "6": {
+      "utility": ["coder", "cleaner"],
+      "component": ["specifier", "coder", "cleaner", "architect", "hardener"],
+      "review": ["cleaner", "architect", "hardener", "qa"]
+    }
+  },
+  "defaults": {
+    "claude": {"model": "inherit"},
+    "codex": {}
+  }
+}

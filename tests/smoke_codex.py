@@ -55,8 +55,9 @@ def main():
                 send({'id': 2, 'method': 'skills/list', 'params': {'cwds': [temp], 'forceReload': True}})
                 result = response(2)
                 skills = [skill for entry in result['data'] for skill in entry['skills']]
-                own = [skill for skill in skills if skill['name'] in manage.NAMES]
-                counts = {name: sum(s['name'] == name for s in own) for name in manage.NAMES}
+                names = manage.skill_names()
+                own = [skill for skill in skills if skill['name'] in names]
+                counts = {name: sum(s['name'] == name for s in own) for name in names}
                 print(json.dumps({'counts': counts, 'errors': [e for item in result['data'] for e in item.get('errors', [])]}, indent=2))
                 if any(count != 1 for count in counts.values()):
                     raise RuntimeError('Expected exactly one entry per curated skill')

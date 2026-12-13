@@ -42,6 +42,20 @@
       "revision": "Local files identified by archive hashes; no upstream commit verified",
       "license": "Unverified for core and comment guidance",
       "decision": "Keep original privately archived. Replace comment capability with original prose; exclude UI, human/accessibility and copywriting modules."
+    },
+    {
+      "id": "swarm-forge",
+      "url": "https://github.com/unclebob/swarm-forge",
+      "revisions": {
+        "main": "f4f5fbcae0de6f7dcc26e82400334227647cfdb2",
+        "two-pack": "b75d16062b619e6eab06e03995e344676bc755cd",
+        "four-pack": "04662cf96ca83fb45783b4d73cd1daf0acefc0b8",
+        "six-pack": "066a62ffa6cbc8c859262536dc579fecf8535ebb",
+        "lieutenant": "23653942488281a3c6d9a60b7e9378be0a1ca1c2"
+      },
+      "revision_evidence": "Cloned on 2026-12-13; role prompts and constitution read at these commits.",
+      "license": "None declared. Structure and rules paraphrased; no text copied.",
+      "destinations": ["pipeline", "catalog.json", "agents/"]
     }
   ]
 }

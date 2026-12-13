@@ -1,6 +1,6 @@
 # Skills personales de programación
 
-Una fuente editable para OpenCode, Claude Code y Codex CLI. Cinco skills bajo demanda, sin agentes ni instalaciones automáticas durante una tarea.
+Una fuente editable para OpenCode, Claude Code y Codex CLI: skills bajo demanda y, por proyecto, agentes por fase al estilo de swarm-forge. Nada se instala automáticamente durante una tarea.
 
 | Skill | Responsabilidad | Ejemplo |
 |---|---|---|
@@ -9,6 +9,7 @@ Una fuente editable para OpenCode, Claude Code y Codex CLI. Cinco skills bajo de
 | `refactoring` | Simplificación preservando comportamiento | «Refactoriza sin cambiar el contrato» |
 | `testing` | Riesgos, niveles y calidad de tests | «Qué tests detectarían este fallo» |
 | `review` | Revisión de cambios sin editar | «Revisa lo staged» o «Revisión exhaustiva contra develop» |
+| `pipeline` | Orquesta los agentes por fase de un proyecto | «Pasa esta tarjeta por el paquete de 6» |
 
 La revisión normal es ligera. La exhaustiva/Thermos es explícita y realiza dos pasadas secuenciales (corrección/seguridad y mantenibilidad), con un informe sin hallazgos repetidos. No implica independencia entre revisores.
 
@@ -23,7 +24,7 @@ python manage.py install --client all
 python manage.py check
 ```
 
-Selecciona un cliente con `--client opencode`, `--client claude` o `--client codex`; puedes repetir la opción. Se instalan las cinco skills juntas para conservar sus referencias relativas.
+Selecciona un cliente con `--client opencode`, `--client claude` o `--client codex`; puedes repetir la opción. Se instala el catálogo entero para conservar sus referencias relativas. `catalog.json` declara las skills construidas y las planificadas.
 
 | Cliente | Copias generadas | Preferencias |
 |---|---|---|
@@ -36,6 +37,16 @@ Edita **`skills/`** y **`preferences/COMMON.md`**, no las copias instaladas. Los
 El instalador se detiene ante skills antiguas o homónimas no gestionadas, archivos modificados, enlaces/junctions y marcadores ajenos. Primero archiva las antiguas fuera de las rutas de descubrimiento; renombrarlas dentro de `skills/` no basta. Esta implementación no ha tocado tu instalación global existente.
 
 Las rutas personalizadas mediante `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `XDG_CONFIG_HOME` u `OPENCODE_CONFIG_DIR` no se gestionan automáticamente: si están definidas, el instalador se detiene. `--home` sirve para probar una instalación aislada con la estructura estándar, no para cambiar el home real de los clientes.
+
+## Agentes por fase
+
+Los agentes no se instalan en el home: se generan en cada proyecto con el paquete de swarm-forge que elijas.
+
+```sh
+python manage.py agents --pack 6 --client claude --client codex --project ../mi-app --dry-run
+```
+
+Paquetes, detección de stack, límites de cada cliente y uso de la skill `pipeline` en [agentes por fase](docs/PIPELINE.md).
 
 ## OpenCode sin duplicados
 
