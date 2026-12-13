@@ -1,6 +1,6 @@
 # Agentes por fase
 
-La colección genera, para cada proyecto, los agentes de uno de los paquetes de [swarm-forge](https://github.com/unclebob/swarm-forge) más un reviewer común. Cada agente posee unas fases, precarga solo las skills de esas fases y traspasa el trabajo con una nota auditada. La skill `pipeline` los orquesta desde la sesión principal.
+La colección genera, para cada proyecto, los agentes de uno de los paquetes de [swarm-forge](https://github.com/unclebob/swarm-forge) más un reviewer común. Cada agente posee unas fases, precarga solo las skills de esas fases y traspasa el trabajo con una nota auditada. La skill `pipeline` los orquesta desde la sesión principal, que los lanza como subagentes uno tras otro. Una sesión por rol, como el enjambre de swarm-forge, queda para después del piloto: lo decidiste el 2026-12-13.
 
 ## Paquetes
 
