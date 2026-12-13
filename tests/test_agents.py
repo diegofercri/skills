@@ -111,19 +111,20 @@ class AgentTests(unittest.TestCase):
 
     def test_planned_skills_are_left_out_and_reported(self):
         _, missing = self.generate('6', clients=['claude'], stacks=['go'])
-        self.assertEqual(missing, ['go', 'security'])
+        self.assertEqual(missing, ['go'])
         self.assertNotIn('go', self.preloaded('coder'))
-        self.assertIn('Not in the catalog yet: security, go.', self.text('hardener'))
+        self.assertEqual(self.preloaded('hardener'), ['testing', 'code-quality', 'security'])
+        self.assertIn('Not in the catalog yet: go.', self.text('hardener'))
 
     def test_stack_and_ui_skills_follow_the_phase(self):
-        for name in ('astro', 'ui-quality'):
-            self.build_skill(name)
+        self.build_skill('astro')
         _, missing = self.generate('6', clients=['claude'], stacks=['astro'])
         self.assertNotIn('astro', missing)
         self.assertEqual(self.preloaded('coder'), ['code-quality', 'architecture', 'testing', 'ui-quality', 'astro'])
         self.assertEqual(self.preloaded('specifier'), ['testing', 'ui-quality'])
         self.assertEqual(self.preloaded('cleaner'), ['code-quality', 'refactoring', 'testing', 'astro'])
         self.assertEqual(self.preloaded('qa'), ['testing', 'ui-quality', 'astro'])
+        self.assertEqual(self.preloaded('reviewer'), ['review', 'security', 'code-quality', 'architecture', 'ui-quality', 'astro'])
 
     def test_codex_agents_disable_the_other_catalog_skills(self):
         if tomllib is None:

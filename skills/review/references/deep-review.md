@@ -4,7 +4,9 @@ Maintain the same diff scope through both passes. Read unchanged dependencies wh
 
 ## Pass 1: correctness, security and compatibility
 
-Trace changed inputs through validation, authorization, state transitions and external effects. Check error and cancellation paths, transaction limits, idempotency and races. Validate exploitability or a concrete failure scenario before assigning severity.
+Trace changed inputs through state transitions and external effects. Check error and cancellation paths, transaction limits, idempotency and races. Establish a concrete failure scenario before assigning severity.
+
+For security, apply [security](../../security/SKILL.md) in guidance mode to the changed paths: its core principles decide what counts as a finding and how to rate it.
 
 Inspect configuration and build changes that affect how developers start or test the project: renamed environment variables, ports, secret sources, prerequisites and removed defaults. A normal dependency addition is not itself a broken workflow.
 

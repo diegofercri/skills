@@ -9,9 +9,11 @@ Una fuente editable para OpenCode, Claude Code y Codex CLI: skills bajo demanda 
 | `refactoring` | Simplificación preservando comportamiento | «Refactoriza sin cambiar el contrato» |
 | `testing` | Riesgos, niveles y calidad de tests | «Qué tests detectarían este fallo» |
 | `review` | Revisión de cambios sin editar | «Revisa lo staged» o «Revisión exhaustiva contra develop» |
+| `security` | Seguridad en modo guía y auditoría completa solo si se pide (security-audit de Cloudflare) | «Revisa la seguridad de esta subida de archivos» |
+| `ui-quality` | Estados de pantalla, accesibilidad, contraste, layout adaptable y objetivos táctiles | «Comprueba el contraste de este botón» |
 | `pipeline` | Orquesta los agentes por fase de un proyecto | «Pasa esta tarjeta por el paquete de 6» |
 
-La revisión normal es ligera. La exhaustiva/Thermos es explícita y realiza dos pasadas secuenciales (corrección/seguridad y mantenibilidad), con un informe sin hallazgos repetidos. No implica independencia entre revisores.
+La revisión normal es ligera. La exhaustiva/Thermos es explícita y realiza dos pasadas (corrección/seguridad y mantenibilidad), con un informe sin hallazgos repetidos. Sola las hace en serie, sin independencia entre revisores; en la tubería las hacen dos reviewer en paralelo.
 
 ## Instalación
 

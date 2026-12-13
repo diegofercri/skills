@@ -16,3 +16,7 @@ Define the intended simplification and the observable behavior to preserve: retu
 Use symbol-aware rename tools when available; otherwise search code, configuration, reflection and external consumers before a targeted rename. Do not require an unavailable IDE. Do not commit or publish as an automatic part of the refactoring rhythm.
 
 For naming and comments, consult the relevant [code-quality guidance](../code-quality/SKILL.md); for a cross-module seam, consult [architecture decisions](../architecture/references/decisions.md). Read only what the transformation needs.
+
+## In the phase pipeline
+
+Clean and Structure change code without changing behavior, so they follow this procedure: one move from [moves and hazards](references/moves.md) at a time, verified before the next. Mutation hardening follows it too when it splits a file before mutating it. Each pipeline agent commits its phase as the pipeline's common law says; that commit is not part of the refactoring rhythm above.

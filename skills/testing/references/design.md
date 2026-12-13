@@ -12,7 +12,7 @@ Inject or control time, randomness and scheduling where necessary. Cover cancell
 
 ## TDD and regression tests
 
-When TDD is requested, describe one behavior, observe the expected test failure, implement it, then simplify while retaining the passing test. A setup or import error is not proof that a regression test catches the intended bug.
+When TDD is requested, describe one behavior with a test that a plausible but wrong implementation would not pass, observe the expected test failure, write only the code that makes it pass, then simplify while retaining the passing test. A setup or import error is not proof that a regression test catches the intended bug.
 
 For bug fixes, prefer a test that fails on the original defect. For legacy refactoring, characterize externally observable behavior before altering an uncertain seam. Do not assert accidental private structure merely to raise coverage.
 
@@ -20,4 +20,4 @@ For bug fixes, prefer a test that fails on the original defect. For legacy refac
 
 Reproduce and diagnose nondeterminism: shared state, clocks, races, external systems and order dependence. Quarantine only with a recorded owner and resolution date while retaining diagnostic signal; repair or deliberately retire obsolete coverage. Reruns can gather evidence but do not fix the cause.
 
-Use coverage to find unexamined code. Mutation tests can reveal weak assertions, but surviving equivalent or unreachable mutants require judgment. Neither coverage nor mutation score is a universal release threshold.
+Use coverage to find unexamined code. For mutation testing and its limits, see [properties and mutation](properties-and-mutation.md).

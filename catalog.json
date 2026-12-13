@@ -6,11 +6,11 @@
     "pipeline": {"layer": "orchestration"},
     "refactoring": {"layer": "criteria"},
     "review": {"layer": "criteria"},
-    "testing": {"layer": "criteria"}
+    "security": {"layer": "criteria"},
+    "testing": {"layer": "criteria"},
+    "ui-quality": {"layer": "criteria"}
   },
   "planned": {
-    "security": {"layer": "criteria", "session": 2},
-    "ui-quality": {"layer": "criteria", "session": 2},
     "go": {"layer": "stack", "session": 3},
     "supabase": {"layer": "stack", "session": 3},
     "compose": {"layer": "stack", "session": 3},
@@ -39,7 +39,7 @@
     "mutation": {"title": "Mutation hardening", "summary": "kill relevant mutants and pass the final complexity and duplication gates", "skills": ["testing", "code-quality"], "ui": false, "stack": true},
     "security": {"title": "Security hardening", "summary": "close security gaps the change introduces", "skills": ["security"], "ui": false, "stack": true},
     "verify": {"title": "Verify", "summary": "verify the whole card independently through the user interface", "skills": ["testing"], "ui": true, "stack": true},
-    "review": {"title": "Review", "summary": "review the card's pull request without editing", "skills": ["review", "security", "code-quality", "architecture"], "ui": false, "stack": true}
+    "review": {"title": "Review", "summary": "review the card's pull request without editing", "skills": ["review", "security", "code-quality", "architecture"], "ui": true, "stack": true}
   },
   "packs": {
     "2": {"roles": [

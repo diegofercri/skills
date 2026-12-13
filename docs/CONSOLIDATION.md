@@ -14,10 +14,14 @@
 | `test-strategy`: niveles, ROI, contratos y cobertura | `testing` | Selección por riesgo, sin 60/30/10 ni umbrales universales |
 | `test-strategy`: fixtures, dobles, reloj, aislamiento y flaky tests | `testing/references/design.md` | Mantener límites de los fakes, commits reales y diagnóstico de flakiness |
 | `code-review-mastery`: diff, contexto, severidad y reporte | `review` | Una entrada, solo lectura; severidad por impacto, no por etiqueta de categoría |
-| Thermos: bugs, seguridad, flags y devex | `review/references/deep-review.md` | Primera pasada exhaustiva, solo cuando se solicita |
+| Thermos: bugs, seguridad, flags y devex | `review/references/deep-review.md` | Primera pasada exhaustiva, solo cuando se solicita; la seguridad la juzga `security` |
 | Thermos: mantenibilidad y simplificación | `review` + referencias canónicas | Segunda pasada; crecimiento de archivos es señal, no fallo automático a 1000 líneas |
-| Thermos: coordinación y síntesis | `review` | Secuencial en v1, un informe; sin dependencia de subagentes Cursor |
-| antislop core, UI, copywriting, human/accessibility | Archivo privado | Excluir del catálogo por elección de alcance; no sustituye herramientas de accesibilidad del proyecto |
+| Thermos: coordinación y síntesis | `review` | Secuencial cuando corre sola, un informe; en la tubería, dos reviewer en paralelo, uno por pasada |
+| `security-audit` (Cloudflare, MIT) | `security` | Adoptado en el commit c1c8a8c con cambios mínimos: nombre, marcador de delegación, puntuación y sección de la tubería |
+| antislop core, UI, copywriting, human/accessibility | Archivo privado | Excluir del catálogo. Estados, accesibilidad, contraste, layout y objetivos táctiles pasan a `ui-quality`, escrita de nuevo desde WCAG 2.2 y las guías de Android y Apple |
+| swarm-forge: escenarios, guion de QA, propiedades y mutación | `testing/references/scenarios.md` y `properties-and-mutation.md` | Criterio en la skill; cada fase de `agents/` solo dice cuándo se aplica |
+| swarm-forge: cuatro pasadas del architect | `architecture/references/structure-review.md` | Una sola fuente para Structure |
+| swarm-forge: CRAP, duplicación y archivos | `code-quality/references/measures.md` | Cómo leer la medida; el umbral de 10 vive en `agents/law.md` |
 | Wizards, companion checks, instrucciones de instalación en skills | `manage.py` y README | Retirar de los procedimientos que carga el modelo |
 | `CLAUDE.md` original | `preferences/COMMON.md` | Conservar preferencias y añadir alcance de uso; generar bloques para cada cliente |
 

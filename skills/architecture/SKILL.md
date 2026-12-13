@@ -14,3 +14,9 @@ Start from the actual change pressure: what policy must remain stable, which det
 5. Verify with existing module/build checks and a test of the policy independently of infrastructure when that is the benefit claimed. Propose an import rule only if a recurring boundary needs enforcement.
 
 An architecture assessment reports evidence and options without editing. A design/implementation request may change the agreed scope. Use the review skill for a change-scoped audit and refactoring for execution of a behavior-preserving migration.
+
+## In the phase pipeline
+
+- Implement: place new behavior as the [decisions](references/decisions.md) describe, with policy you can test in isolation and details behind thin adapters.
+- Structure: run the [structure review](references/structure-review.md) on the card's changes.
+- Review: boundary findings belong to the maintainability pass.

@@ -14,6 +14,14 @@ Identify the behavior at risk and the failure a test should catch. Use the lowes
 
 Assert observable outcomes and failure contracts. Include meaningful boundaries and error paths, not just the happy path. Mock an interaction when that interaction is itself the contract; avoid asserting every internal call.
 
-Read [test design and reliability](references/design.md) for doubles, database isolation, time, flakiness, mutation testing or TDD. Do not prescribe coverage percentages or unit/integration ratios independently of the application.
+Read [test design and reliability](references/design.md) for doubles, database isolation, time, flakiness or TDD, and [properties and mutation](references/properties-and-mutation.md) for property-based or mutation testing. Do not prescribe coverage percentages or unit/integration ratios independently of the application.
 
 For a proposed suite, map risks to tests and say what remains uncovered. For implementation, run the relevant checks and report the exact result and any environment limitation. Never turn a failure into a claimed pass by retrying until green.
+
+## In the phase pipeline
+
+- Specify and QA script: [scenarios and QA procedures](references/scenarios.md).
+- Implement: test-first slices, as [test design](references/design.md) describes for TDD.
+- Acceptance tests: the acceptance section of [scenarios](references/scenarios.md).
+- Property tests and Mutation hardening: [properties and mutation](references/properties-and-mutation.md).
+- Verify: QA scripts from the procedures, as [scenarios](references/scenarios.md) describes, then every suite the project has.

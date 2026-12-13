@@ -2,6 +2,26 @@
 
 Cada ejecución queda con su fecha. La más reciente va primero.
 
+## 2026-12-13: criterio por fase
+
+Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13. Rama `agentes-por-fase`, sesión 2.
+
+### Resultados ejecutados
+
+- `python manage.py validate`: ocho skills y seis planificadas. Los enlaces relativos de `security` y `ui-quality` resuelven, y ningún Markdown de `skills/` ni de `agents/` tiene guiones largos ni marcadores de delegación propios de un cliente.
+- `python -m unittest discover -s tests -v`: **48 tests** en verde con Python 3.11, 3.12 y 3.13. Son los 42 anteriores, dos de ellos actualizados porque `security` y `ui-quality` ya existen, más dos del instalador (una copia local de security-audit detiene la instalación y las cachés de bytecode no se instalan) y cuatro de `skills/ui-quality/scripts/contrast.py` (21:1, 4.478:1 y 4.542:1 sobre blanco, umbrales sin redondear y entradas inválidas).
+- `skills/security` parte del `skills/security-audit` de Cloudflare en el commit c1c8a8c, idéntico byte a byte al zip subido. Los únicos cambios son los que enumera `NOTICE.md`.
+- Home aislado: `install`, `check` y `uninstall` con `--client all` sin errores; las ocho skills llegan a los tres clientes, `security` con su `LICENSE`.
+- `manage.py agents --pack 6` en un proyecto con `astro.config.mjs`: el hardener precarga testing, code-quality y security; el specifier, el coder, qa y el reviewer suman ui-quality; astro sigue planificada y se avisa. Los 7 TOML de Codex se parsean con `tomllib`.
+- Ninguna secuencia de seis palabras de `agents/` ni de las skills propias coincide con los prompts de las ramas de swarm-forge.
+
+### Límites y comprobaciones pendientes
+
+- Los validadores `.cjs` de `security` y sus tests no se ejecutaron en esta pasada: solo intervienen en la auditoría completa y llegan sin cambios desde el commit c1c8a8c.
+- Las cifras de `ui-quality` se contrastaron el 2026-12-13 con WCAG 2.2, la guía de accesibilidad de Android y las Human Interface Guidelines de Apple. Falta probarlas con lectores de pantalla en la sesión piloto.
+- Sigue sin abrirse una sesión real de Claude Code o Codex con los agentes.
+- `tests/behavior-cases.json` suma dos escenarios de `security` y dos de `ui-quality`, 21 en total, como comprobación editorial.
+
 ## 2026-12-13: agentes por fase
 
 Entorno: Linux, en el contenedor de una sesión de Claude Code, con Python 3.11, 3.12 y 3.13. Rama `agentes-por-fase`.

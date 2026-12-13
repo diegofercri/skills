@@ -56,6 +56,28 @@
       "revision_evidence": "Cloned on 2026-12-13; role prompts and constitution read at these commits.",
       "license": "None declared. Structure and rules paraphrased; no text copied.",
       "destinations": ["pipeline", "catalog.json", "agents/"]
+    },
+    {
+      "id": "cloudflare-security-audit",
+      "url": "https://github.com/cloudflare/security-audit-skill",
+      "revision": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "revision_evidence": "On 2026-12-13 the uploaded skill was byte-identical to skills/security-audit at this commit, and its LICENSE to the repository root LICENSE. Upstream later rebuilt the skill (0af7d42, b76cf16); that rebuild was not adopted.",
+      "paths": ["skills/security-audit/", "LICENSE"],
+      "license_url": "https://github.com/cloudflare/security-audit-skill/blob/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/LICENSE",
+      "license": "MIT",
+      "destinations": ["security"]
+    },
+    {
+      "id": "platform-accessibility",
+      "urls": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://developer.android.com/guide/topics/ui/accessibility/apps",
+        "https://developer.apple.com/design/human-interface-guidelines/buttons",
+        "https://developer.apple.com/design/human-interface-guidelines/layout"
+      ],
+      "revision_evidence": "Read on 2026-12-13 for thresholds and criteria only.",
+      "license": "Facts cited; no text copied.",
+      "destinations": ["ui-quality"]
     }
   ]
 }

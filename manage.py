@@ -24,7 +24,7 @@ MARK_RE = re.compile(AGENT_MARK + r' pack=(?P<pack>\w+) role=(?P<role>[a-z][a-z0
 SLUG = re.compile(r'[a-z][a-z0-9-]*')
 LEGACY = ('clean-architecture', 'clean-code', 'code-review-mastery',
           'refactoring-patterns', 'test-strategy', 'antislop', 'antislop-code',
-          'antislop-ui', 'antislop-human', 'antislop-copywriting',
+          'antislop-ui', 'antislop-human', 'antislop-copywriting', 'security-audit',
           'kent-beck-style', 'thermos', 'thermo-nuclear-review',
           'thermo-nuclear-code-quality-review')
 START = b'<!-- personal-dev-skills:start -->'
@@ -189,9 +189,9 @@ def desired(clients, root=ROOT):
         skills, rules = layout(client)
         for name in skill_names(root):
             for path in sorted((root / 'skills' / name).rglob('*')):
-                if path.is_file():
-                    rel = path.relative_to(root / 'skills').as_posix()
-                    result[f'{skills}/{rel}'] = ('file', path.read_bytes(), client)
+                rel = path.relative_to(root / 'skills')
+                if path.is_file() and '__pycache__' not in rel.parts and path.suffix != '.pyc':
+                    result[f'{skills}/{rel.as_posix()}'] = ('file', path.read_bytes(), client)
             result[f'{skills}/{name}/NOTICE.txt'] = ('file', notice, client)
         prefs = (root / 'preferences/COMMON.md').read_bytes().rstrip(b'\r\n')
         result[rules] = ('block', START + b'\n' + prefs + b'\n' + END + b'\n', client)

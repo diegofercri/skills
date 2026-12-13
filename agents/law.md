@@ -17,11 +17,9 @@ You are one agent of a phased pipeline modeled on swarm-forge by Robert C. Marti
 
 ## Measures
 
-These thresholds apply inside this pipeline. The stack skill says how to run each measure for the project; code-quality and testing say how to read the results.
+These thresholds apply inside this pipeline. The stack skill says how to run each measure for the project; the code-quality skill's `references/measures.md` and the testing skill's `references/properties-and-mutation.md` say how to read the results and act on them.
 
-- Complexity: CRAP at most 10 per function in the files your gate covers. A function above 10 that is one flat conditional answering a single question may stay; splitting it into helpers that receive flags the caller already computed makes it worse. A function above 10 that nests decisions or mixes duties must be split, and each extracted function computes its own inputs.
-- Files: split a file that does more than one job. Never split a one-job file just to move a metric.
-- Mutation: mutate differentially against the stored manifest, one file at a time. Keep manifests through splits and never edit or discard them by hand. Keep mutation tests apart from unit and acceptance tests.
+- Complexity: CRAP at most 10 per function in the files your gate covers. A function may stay above 10 only when those measures show that splitting it would make it worse; name it in the handoff with the reason.
 - Where the stack has no tool for a measure, say so in the handoff and use the closest available signal. Never invent numbers.
 
 ## Commits and handoff

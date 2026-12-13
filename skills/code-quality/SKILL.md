@@ -17,4 +17,12 @@ For comment cleanup, read [comment guidance](references/comments.md). A comments
 
 Consult [architecture decisions](../architecture/references/decisions.md) only when responsibility or dependency direction is the actual issue. For a structural change, use the refactoring procedure; do not automatically load its whole catalog for ordinary implementation.
 
+## In the phase pipeline
+
+When the pipeline skill runs a card, its common law sets the thresholds and this skill says how to read and act on the measures.
+
+- Implement: the guidance above, slice by slice. The measures belong to later phases.
+- Clean, Mutation hardening and Verify: run complexity and duplication as [measures](references/measures.md) describes, and remove stale comments with the [comment guidance](references/comments.md).
+- Review: the maintainability pass judges the change with this skill.
+
 Finish with the concrete change and relevant verification. Do not turn routine coding into a formal quality audit.

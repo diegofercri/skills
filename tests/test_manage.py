@@ -139,6 +139,24 @@ class InstallerTests(unittest.TestCase):
         with self.assertRaisesRegex(m.Conflict, 'overlapping'):
             self.run_action()
 
+    def test_security_audit_copy_blocks_install(self):
+        path = self.home / '.claude/skills/security-audit/SKILL.md'
+        path.parent.mkdir(parents=True)
+        path.write_text('---\nname: security-audit\n---\n')
+        with self.assertRaisesRegex(m.Conflict, 'overlapping'):
+            self.run_action()
+
+    def test_bytecode_caches_are_not_installed(self):
+        scripts = self.root / 'skills/ui-quality/scripts'
+        (scripts / '__pycache__').mkdir()
+        (scripts / '__pycache__/contrast.cpython-312.pyc').write_bytes(b'\x00')
+        (scripts / 'stray.pyc').write_bytes(b'\x00')
+        self.run_action()
+        installed = self.home / '.claude/skills/ui-quality/scripts'
+        self.assertTrue((installed / 'contrast.py').is_file())
+        self.assertFalse((installed / '__pycache__').exists())
+        self.assertFalse((installed / 'stray.pyc').exists())
+
     def test_name_collision_in_different_folder(self):
         path = self.home / '.claude/skills/custom-folder/SKILL.md'
         path.parent.mkdir(parents=True)
