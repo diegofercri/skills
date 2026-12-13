@@ -1,11 +1,11 @@
 ---
 name: ui-quality
-description: Check interface quality while building or reviewing screens in web and mobile apps: view states, accessibility, color contrast, adaptive layout and touch targets. Use when a change adds or alters UI; not for brand or visual style choices or for copywriting.
+description: Check interface quality while building or reviewing screens in web and mobile apps, covering view states, accessibility, color contrast, adaptive layout and touch targets. Use when a change adds or alters UI; not for brand or visual style choices or for copywriting.
 ---
 
 # UI quality
 
-Judge an interface by what people can perceive and do with it, on every device, input method and setting the product supports. Start from the project's design system and the platform's standard components: they already handle focus, semantics and text scaling that a custom component has to rebuild. The stack skill says how to build and test each check in its framework.
+Judge an interface by what people can perceive and do with it, on every device, input method and setting the product supports. Start from the project's design system and the platform's standard components: they already handle focus, semantics and text scaling that a custom component has to rebuild. The stack skill says how to build and test each check in its framework; [web UI](references/web.md) covers HTML, CSS and browser checks for any web stack.
 
 ## States
 

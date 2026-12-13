@@ -11,10 +11,10 @@
     "ui-quality": {"layer": "criteria"},
     "go": {"layer": "stack"},
     "supabase": {"layer": "stack"},
-    "compose": {"layer": "stack"}
+    "compose": {"layer": "stack"},
+    "astro": {"layer": "stack"}
   },
   "planned": {
-    "astro": {"layer": "stack", "session": 4},
     "kmp": {"layer": "stack", "session": 5},
     "swift": {"layer": "stack", "session": 5}
   },

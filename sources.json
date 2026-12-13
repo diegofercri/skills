@@ -157,6 +157,90 @@
       "revision_evidence": "Read on 2026-12-13 from the main branch; its commit was not recorded. Tool names and parameters, columns with state type and position, and issue fields come from the user's instance through its MCP server, read only: no issue was moved, created or commented on.",
       "license": "AGPL-3.0. Behavior described; no code or text copied. The guidance of its MCP server is paraphrased.",
       "destinations": ["pipeline", "agents/", "docs/PIPELINE.md"]
+    },
+    {
+      "id": "astro-docs",
+      "urls": [
+        "https://docs.astro.build/en/guides/testing/",
+        "https://docs.astro.build/en/reference/container-reference/",
+        "https://docs.astro.build/en/reference/cli-reference/",
+        "https://docs.astro.build/en/guides/build-with-ai/",
+        "https://docs.astro.build/en/guides/typescript/",
+        "https://docs.astro.build/en/reference/configuration-reference/",
+        "https://docs.astro.build/en/guides/environment-variables/",
+        "https://docs.astro.build/en/guides/actions/",
+        "https://docs.astro.build/en/reference/directives-reference/",
+        "https://docs.astro.build/en/guides/client-side-scripts/",
+        "https://docs.astro.build/en/guides/images/",
+        "https://docs.astro.build/en/guides/view-transitions/",
+        "https://docs.astro.build/en/guides/dev-toolbar/",
+        "https://docs.astro.build/en/guides/upgrade-to/v7/"
+      ],
+      "revision_evidence": "Read on 2026-12-13 for Astro 7.5: commands, flags, configuration, the Container API, background mode and the security and UI behavior the skill cites. Vitest with the Container API, coverage of .astro files, astro check, background mode of astro preview, unclosed tags, invalid nesting and compressHTML were checked in a minimal Astro 7.5.1 project on Node.js 22.23.5.",
+      "license": "Facts cited; no text copied.",
+      "destinations": ["astro"]
+    },
+    {
+      "id": "astro-test-tooling",
+      "urls": [
+        "https://vitest.dev/config/",
+        "https://vitest.dev/guide/coverage",
+        "https://playwright.dev/docs/test-webserver",
+        "https://playwright.dev/docs/api/class-test#test-step",
+        "https://github.com/dubzzz/fast-check/tree/main/packages/vitest",
+        "https://eslint.org/docs/latest/rules/complexity",
+        "https://eslint.org/docs/latest/rules/no-restricted-imports",
+        "https://ota-meshi.github.io/eslint-plugin-astro/",
+        "https://github.com/eslint-community/eslint-plugin-jsx-a11y-x",
+        "https://typescript-eslint.io/packages/typescript-eslint/",
+        "https://github.com/withastro/prettier-plugin-astro",
+        "https://github.com/kucherenko/jscpd",
+        "https://docs.npmjs.com/cli/v10/commands/npm-audit"
+      ],
+      "packages": {
+        "astro": "7.5.1",
+        "@astrojs/check": "0.9.12",
+        "typescript": "6.0.3",
+        "vitest": "5.1.2",
+        "@vitest/coverage-v8": "5.1.2",
+        "fast-check": "4.11.0",
+        "@fast-check/vitest": "0.6.2",
+        "@playwright/test": "1.66.0",
+        "eslint": "10.17.0",
+        "eslint-plugin-astro": "3.2.3",
+        "eslint-plugin-jsx-a11y-x": "0.2.1",
+        "typescript-eslint": "8.75.0",
+        "prettier": "3.10.2",
+        "prettier-plugin-astro": "1.1.2",
+        "jscpd": "5.4.3",
+        "@stryker-mutator/instrumenter": "10.1.1"
+      },
+      "revision_evidence": "Read on 2026-12-13 in the documentation and in each installed package's README, types and command-line help, for commands, flags, configuration and engines and peer ranges. Every command of the skill ran in the minimal Astro project except crapper, dryer and mutator. eslint-plugin-jsx-a11y 6.10.2 refused ESLint 10 on install. The file types StrykerJS mutates come from the source of @stryker-mutator/instrumenter 10.1.1, which was read and not run. How crapper and mutator handle TypeScript comes from their source at the commits under unclebob-metric-tools.",
+      "license": "Facts cited; no text copied.",
+      "destinations": ["astro"]
+    },
+    {
+      "id": "web-ui-docs",
+      "urls": [
+        "https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22",
+        "https://www.w3.org/WAI/WCAG22/Techniques/css/C43",
+        "https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/env",
+        "https://web.dev/articles/cls",
+        "https://playwright.dev/docs/accessibility-testing",
+        "https://playwright.dev/docs/api/class-page#page-emulate-media",
+        "https://github.com/dequelabs/axe-core/blob/develop/doc/rule-descriptions.md"
+      ],
+      "packages": {
+        "@axe-core/playwright": "4.14.1",
+        "axe-core": "4.14.1"
+      },
+      "revision_evidence": "Read on 2026-12-13 for techniques, browser behavior, the CLS thresholds and the axe rule tags; WCAG 2.2 itself is listed under platform-accessibility. The axe scan with the WCAG A and AA tags, the reflow check at 320 CSS pixels and keyboard focus ran with Playwright 1.66 against the minimal Astro project.",
+      "license": "Facts cited; no text copied.",
+      "destinations": ["ui-quality"]
     }
   ]
 }

@@ -24,6 +24,8 @@
 | swarm-forge: CRAP, duplicación y archivos | `code-quality/references/measures.md` | Cómo leer la medida; el umbral de 10 vive en `agents/law.md` |
 | crapper, dryer y mutator de Uncle Bob (BSD0) | `code-quality/references/metric-tools.md` | Una referencia común de instalación, flags y snapshots; cada skill de stack solo dice qué comandos corre su lenguaje |
 | Documentación oficial de Go, Supabase, pgTAP y Docker Compose | `go`, `supabase` y `compose` | Skills nuevas: comandos, modismos y trampas de cada ecosistema por fase, sin repetir el criterio general |
+| Documentación oficial de Astro, Vitest, Playwright, axe-core, ESLint, Prettier y jscpd | `astro` | Skill nueva: comandos, configuración y trampas por fase. La lógica va en módulos `.ts` porque crapper, dryer y mutator no leen archivos `.astro` |
+| antislop UI: base web y Core Web Vitals (web-quality-skills, MIT) | `ui-quality/references/web.md` y `astro` | Solo como inventario de temas, sin copiar texto. Lo básico de la página y la estabilidad del layout (CLS) pasan a `web.md`, escrita de nuevo desde WCAG 2.2, sus técnicas, APG, MDN y web.dev; los secretos en el cliente y el HTML sin escapar, a la seguridad de `astro`. LCP, INP y las comprobaciones de runtime quedan fuera |
 | Wizards, companion checks, instrucciones de instalación en skills | `manage.py` y README | Retirar de los procedimientos que carga el modelo |
 | `CLAUDE.md` original | `preferences/COMMON.md` | Conservar preferencias y añadir alcance de uso; generar bloques para cada cliente |
 

@@ -2,6 +2,35 @@
 
 Cada ejecución queda con su fecha. La más reciente va primero.
 
+## 2026-12-13: skill de Astro y parte web de ui-quality
+
+Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13, Node.js 22.23.5 y npm 10.9.9. Rama `skills-web`, sobre `agentes-por-fase` en 4bbc379, sesión 4. Las pruebas corrieron en un proyecto Astro mínimo escrito a mano en un directorio temporal fuera del repositorio, porque `npm create astro` no pudo descargar su plantilla.
+
+### Resultados ejecutados
+
+- `python manage.py validate`: doce skills y dos planificadas (kmp y swift).
+- `python -m unittest discover -s tests -v`: **48 tests** en verde con Python 3.11, 3.12 y 3.13.
+- Astro 7.5.1 con Vitest 5.1.2: tests de módulos, de componentes con la Container API (`renderToString` con `props` y `slots`), de aceptación y de propiedades con `@fast-check/vitest` 0.6.2, por carpeta con `npx vitest run tests/<carpeta>` y todos con `npm test` (`vitest run`): 16 de 16 en verde. La configuración de Vitest, los scripts de `package.json` y los ejemplos de test de `references/testing.md` corrieron tal cual. Sin `include`, Vitest carga los specs de Playwright y falla con «Playwright Test did not expect test() to be called here».
+- Cobertura con `@vitest/coverage-v8` 5.1.2: los `.astro` aparecen con líneas y ramas del frontmatter, sin entradas por función, y los reporteros por defecto no escriben LCOV.
+- Playwright 1.66.0 contra `astro preview`: el primer intento falló con «Process from config.webServer exited early», porque Astro detectó un agente y arrancó el servidor en segundo plano. Con la configuración de `references/testing.md`, que fija `ASTRO_PREVIEW_BACKGROUND=0`, 5 de 5 en verde: un escenario con `test.step`, un mensaje de error, el foco con teclado, axe con las etiquetas WCAG A y AA, `wcag22aa` incluida, sin violaciones, y reflow a 320 px sin desbordamiento. Al terminar no queda ningún servidor: `npx astro preview status` responde en JSON que no hay ninguno.
+- `npm run build` con `astro check && astro build`: TypeScript 6.0.3 y `@astrojs/check` 0.9.12 dan 0 errores en 18 archivos. Un error de tipos en `playwright.config.ts` hace que `astro check` termine con 1 hasta instalar `@types/node`.
+- `astro build`: una etiqueta sin cerrar rompe el build con «Expected corresponding JSX closing tag»; un `div` dentro de un `p` pasa sin cambios; con `compressHTML` por defecto desaparece el espacio entre dos `span` en líneas distintas, y `{" "}` lo conserva.
+- ESLint 10.17.0 con `eslint-plugin-astro` 3.2.3, `typescript-eslint` 8.75.0 y `eslint-plugin-jsx-a11y-x` 0.2.1, con la configuración de `references/tooling.md`: `complexity` informa de funciones en `.ts` y en el `<script>` de un `.astro`, no del frontmatter; las reglas de accesibilidad saltan en plantillas `.astro`; `no-restricted-imports` detiene un import de `astro:assets` y otro de un `.astro` en `src/lib`, y también se aplica al frontmatter. `eslint-plugin-jsx-a11y` 6.10.2 no se instala junto a ESLint 10 (ERESOLVE).
+- Prettier 3.10.2 con `prettier-plugin-astro` 1.1.2 analiza los `.astro` y `--check` termina con 1 al listar los archivos sin formatear. jscpd 5.4.3 encuentra el bloque de plantilla repetido entre dos componentes `.astro`. `npm audit --omit=dev` informa de cuatro avisos moderados en dependencias de Astro (svgo, css-select y css-what).
+- Home aislado: `install`, `check` y `uninstall` con `--client all` sin errores; las doce skills llegan a los tres clientes, `astro` con sus tres referencias.
+- `manage.py agents --pack 6 --client claude --client codex` en un proyecto con `astro.config.mjs`: detecta astro sin avisar de skills planificadas. Coder, cleaner, architect, hardener, qa y reviewer precargan astro; specifier, coder, qa y reviewer, ui-quality. Los 7 TOML de Codex se parsean con `tomllib` y ningún agente menciona «card».
+- La descripción de `ui-quality` no era YAML válido: PyYAML respondía «mapping values are not allowed here» por los dos puntos de «apps: view states». Se reescribió sin ellos, y las descripciones de las doce skills se parsean ahora con PyYAML.
+- Las secuencias de seis palabras que las páginas nuevas comparten con los archivos web de antislop, los README de los paquetes usados y los de crapper, dryer y mutator son solo código: imports, la cadena del viewport y la llamada a `AxeBuilder`. Una frase de `tooling.md` que repetía el README de `eslint-plugin-astro` se reescribió.
+
+### Límites y comprobaciones pendientes
+
+- crapper, dryer y mutator no se ejecutaron: el modo de permisos de la sesión bloqueó el lanzador de crapper, que crea su entorno virtual e instala dependencias, y no se buscó otra vía. Lo que la skill dice de ellos sale de su código en los commits de `sources.json`: los comandos de cobertura para TypeScript, el `npm test` de mutator y la copia en sus workers solo de los importadores `.ts` y `.js`, por la que un test de componente no mata mutantes. Queda para el piloto.
+- Playwright usó el Chrome for Testing 158 del sistema con `channel: 'chrome'`, añadido en una configuración local que importa la de la referencia, porque el Chromium que espera Playwright 1.66 no estaba descargado. `npx playwright install --with-deps` no se ejecutó.
+- No se verificó ninguna comprobación de ciclos para `.astro`: `eslint-plugin-import-x` no informó de nada sin un resolver configurado, y dependency-cruiser no documenta `.astro`. La skill pide leer los imports.
+- StrykerJS no se ejecutó: los tipos de archivo que muta salen del código de `@stryker-mutator/instrumenter` 10.1.1.
+- Las comprobaciones de `web.md` que axe no cubre, como estados, diálogos, `forced-colors` y zonas seguras, salen de WCAG, APG, MDN y web.dev, sin lector de pantalla ni dispositivo real.
+- `tests/behavior-cases.json` suma dos escenarios de `astro` y uno de la parte web de `ui-quality`, 34 en total, como comprobación editorial.
+
 ## 2026-12-13: issues de It's a Plan en el pipeline
 
 Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13. Rama `agentes-por-fase`, a continuación de la sesión 3.
