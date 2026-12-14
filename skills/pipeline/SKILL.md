@@ -21,7 +21,7 @@ The work arrives as an issue in It's a Plan, the user's tracker, named by an ide
 ## Before the first agent
 
 - Find the agents generated for this project: `.claude/agents/*.md` or `.codex/agents/*.toml`. Each one holds a `personal-dev-skills:agent` marker with its pack, role and order. Without them, stop and tell the user to run `manage.py agents`; never improvise roles.
-- Establish the base branch from the repository and the project's rules instead of assuming `main`. Create the issue's branch from it, with the prefix the repository's rules give and the identifier right after the slash: `feature/WEB-42-short-summary`. Never commit to the base.
+- Establish the base branch from the repository and the project's rules instead of assuming `main`. Create the issue's branch from it, named as the repository's rules say. If they say nothing about branch names, ask the user for the name before you create it, and mention that It's a Plan links a branch whose name has the identifier right after a slash. Never invent a naming convention, and never commit to the base.
 - Agree on the route. The pack's full order is the default. With the pack of 6 the user may ask for a shorter route: utility (coder, cleaner), component (specifier to hardener) or review (cleaner to qa). Never shorten a route on your own.
 - Move the issue to the first column, by position, whose state type is `started`. If the tracker refuses, for example at a WIP limit, tell the user and wait.
 

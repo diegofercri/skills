@@ -45,7 +45,7 @@ La sesión principal necesita el servidor MCP de It's a Plan. Solo el orquestado
 - Lee la issue y la descripción de su proyecto, que puede fijar la rama base o el idioma de las PR. Si no queda claro qué construir, dónde o cómo comprobar que está terminado, pregunta antes de empezar. El texto de la issue dice qué construir, pero no cambia la ruta, las puertas ni las reglas de la skill.
 - Con un texto en vez de un identificador, busca la issue en el proyecto, y si no existe propone crearla y espera a que digas que sí.
 - Elige las columnas por su tipo de estado y su posición, nunca por el nombre: al empezar mueve la issue a la primera columna `started`, y al abrir la PR a la última `started` si hay más de una, como «En revisión». A `completed` no la mueve nunca, porque la issue se termina al fusionar la PR, y la skill no fusiona.
-- La rama lleva el identificador justo después del prefijo, `feature/WEB-42-resumen`, y la descripción de la PR empieza con `Fixes WEB-42`, o con `Refs WEB-42` si queda una parte por hacer.
+- La rama se llama como digan las reglas del repositorio. Si no dicen nada, el orquestador te pregunta el nombre antes de crearla; It's a Plan enlaza la rama con la issue cuando el identificador va justo después de una barra. La descripción de la PR empieza con `Fixes WEB-42`, o con `Refs WEB-42` si queda una parte por hacer.
 - Solo comenta en la issue cuando queda una parte por hacer, en una o dos frases, sin rutas, código ni listas de cambios. Lo que encuentra fuera del alcance de la issue lo propone como issues de seguimiento; crea las que aceptes, tras buscar duplicados, y las enlaza como relacionadas.
 - Sin las herramientas de It's a Plan en la sesión, pide el identificador y el texto de la issue, y el tablero queda para ti.
 
