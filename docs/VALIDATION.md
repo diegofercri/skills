@@ -2,6 +2,21 @@
 
 Cada ejecución queda con su fecha. La más reciente va primero.
 
+## 2026-12-14: rama con el identificador
+
+Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13. Rama `agentes-por-fase`.
+
+La rama de cada issue pasa a ser `<prefijo>/<identificador en minúsculas>`, sin descripción, con el prefijo de las reglas del repositorio o el que dé el usuario.
+
+### Resultados ejecutados
+
+- It's a Plan, en `apps/api/src/modules/git/magic-words.ts` de su rama `main` en fb997d8: el identificador de una rama se busca sin distinguir mayúsculas, al principio del nombre o justo después de una barra y seguido del final, `-`, `_` o `/`, y la clave pasa a mayúsculas antes de buscar la issue. Las palabras de la descripción de la PR tampoco distinguen mayúsculas.
+- `python manage.py validate` sin errores y **47 tests** en verde con Python 3.11, 3.12 y 3.13.
+
+### Límites y comprobaciones pendientes
+
+- No se comprobó qué versión tiene la instancia de It's a Plan del usuario ni se creó ninguna rama: el enlace se verá en el piloto.
+
 ## 2026-12-14: ui-quality con --ui
 
 Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13. Rama `agentes-por-fase`.
