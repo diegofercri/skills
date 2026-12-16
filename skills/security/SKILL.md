@@ -18,7 +18,7 @@ If the request could mean either mode, ask one focused question before creating 
 
 ## In the phase pipeline
 
-The pipeline skill of this collection runs this skill in guidance mode, in two phases:
+The phase agents of the pipeline skill run this skill in guidance mode, in two phases:
 
 - Security hardening: take the paths the branch changes and the code they reach, choose the classes that apply from [ATTACK-CLASSES.md](ATTACK-CLASSES.md) and the companion file for each boundary involved, and judge each candidate with the core principles below. For a vulnerability you can prove, write a failing test first when the project's tools allow it, then make the smallest effective fix. Report what you cannot prove with its evidence and the condition that would make it exploitable.
 - Review, first pass: check the same classes on the pull request's diff and report findings in the review skill's format, without editing.

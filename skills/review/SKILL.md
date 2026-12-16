@@ -20,7 +20,7 @@ Trace behavior, failure paths and compatibility. Check affected tests and the lo
 
 ## Exhaustive review
 
-Only for an explicit exhaustive/deep/Thermos request, read [two-pass review](references/deep-review.md). Alone, run the two passes in sequence with the same scope; that is not independent verification. When the launcher starts one reviewer per pass instead, as the pipeline does, each reviewer runs only the pass it was given, names it, and leaves the synthesis to the launcher.
+Only for an explicit exhaustive/deep/Thermos request, read [two-pass review](references/deep-review.md). Alone, run the two passes in sequence with the same scope; that is not independent verification. When the launcher starts one reviewer per pass instead, each reviewer runs only the pass it was given, names it, and leaves the synthesis to the launcher.
 
 ## Findings
 
@@ -32,4 +32,4 @@ Finish with the reviewed scope, checks run and remaining uncertainty. If no acti
 
 ## In the phase pipeline
 
-The pipeline's reviewer reviews an issue's pull request against its base. The specification and the agents' handoff notes are context, not proof. Return the findings to whoever launched you; posting them is the launcher's job.
+The pipeline's reviewer reviews an issue's pull request against its base, under a review account. The specification and the answers of the phase agents are context, not proof. It gives its verdict on the pull request as the pipeline skill's Review says: an approval, or a request for changes with the findings.

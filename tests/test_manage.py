@@ -22,7 +22,6 @@ class InstallerTests(unittest.TestCase):
         shutil.copytree(m.ROOT / 'skills', self.root / 'skills')
         shutil.copytree(m.ROOT / 'preferences', self.root / 'preferences')
         shutil.copytree(m.ROOT / 'licenses', self.root / 'licenses')
-        shutil.copytree(m.ROOT / 'agents', self.root / 'agents')
         for file in ('NOTICE.md', 'sources.json', 'catalog.json'):
             shutil.copy2(m.ROOT / file, self.root / file)
 

@@ -1,6 +1,6 @@
 # Skills personales de programación
 
-Una fuente editable para OpenCode, Claude Code y Codex CLI: skills bajo demanda y, por proyecto, agentes por fase al estilo de swarm-forge. Nada se instala automáticamente durante una tarea.
+Una fuente editable para OpenCode, Claude Code y Codex CLI: skills bajo demanda y workflows de It's a Plan con un agente por fase, al estilo de swarm-forge. Nada se instala automáticamente durante una tarea.
 
 | Skill | Responsabilidad | Ejemplo |
 |---|---|---|
@@ -11,9 +11,9 @@ Una fuente editable para OpenCode, Claude Code y Codex CLI: skills bajo demanda 
 | `review` | Revisión de cambios sin editar | «Revisa lo staged» o «Revisión exhaustiva contra develop» |
 | `security` | Seguridad en modo guía y auditoría completa solo si se pide (security-audit de Cloudflare) | «Revisa la seguridad de esta subida de archivos» |
 | `ui-quality` | Estados de pantalla, accesibilidad, contraste, layout adaptable y objetivos táctiles | «Comprueba el contraste de este botón» |
-| `pipeline` | Pasa una issue de It's a Plan por los agentes por fase del proyecto | «Pasa WEB-42 por el paquete de 6» |
+| `pipeline` | Reglas de cada paso de los workflows por fases de It's a Plan | La carga cada paso del workflow; no se pide a mano |
 
-La revisión normal es ligera. La exhaustiva/Thermos es explícita y realiza dos pasadas (corrección/seguridad y mantenibilidad), con un informe sin hallazgos repetidos. Sola las hace en serie, sin independencia entre revisores; en la tubería las hacen dos reviewer en paralelo.
+La revisión normal es ligera. La exhaustiva/Thermos es explícita y realiza dos pasadas (corrección/seguridad y mantenibilidad), con un informe sin hallazgos repetidos. Sola las hace en serie, sin independencia entre revisores.
 
 ## Instalación
 
@@ -40,17 +40,17 @@ El instalador se detiene ante skills antiguas o homónimas no gestionadas, archi
 
 Las rutas personalizadas mediante `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `XDG_CONFIG_HOME` u `OPENCODE_CONFIG_DIR` no se gestionan automáticamente: si están definidas, el instalador se detiene. `--home` sirve para probar una instalación aislada con la estructura estándar, no para cambiar el home real de los clientes.
 
-## Agentes por fase
+## Workflows por fases
 
-Los agentes no se instalan en el home: se generan en cada proyecto con el paquete de swarm-forge que elijas.
+Cada paquete de swarm-forge se convierte en un workflow de agentes de It's a Plan, que se importa en el proyecto:
 
 ```sh
-python manage.py agents --pack 6 --client claude --client codex --project ../mi-app --dry-run
+python manage.py workflow --pack 6 > fases-6.json
 ```
 
-Añade `--ui` si el proyecto tiene interfaz de usuario: las fases que trabajan sobre ella precargan `ui-quality`.
+Añade `--ui` si el proyecto tiene interfaz de usuario: las fases que trabajan sobre ella cargan además `ui-quality`.
 
-Paquetes, límites de cada cliente y uso de la skill `pipeline` en [agentes por fase](docs/PIPELINE.md).
+Paquetes, flujo, importación y agentes en [fases de desarrollo en It's a Plan](docs/PIPELINE.md).
 
 ## OpenCode sin duplicados
 

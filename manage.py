@@ -15,12 +15,11 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 CATALOG = 'catalog.json'
 CLIENTS = ('claude', 'codex', 'opencode')
-AGENT_CLIENTS = ('claude', 'codex')
-AGENT_LAYOUT = {'claude': ('.claude/agents', '.md', '~/.claude/skills'),
-                'codex': ('.codex/agents', '.toml', '~/.agents/skills')}
-AGENT_MARK = 'personal-dev-skills:agent'
-AGENT_LOCK = '.personal-dev-skills-agents.lock'
-MARK_RE = re.compile(AGENT_MARK + r' pack=(?P<pack>\w+) role=(?P<role>[a-z][a-z0-9-]*) order=(?P<order>\d+) sha256=(?P<sha>[0-9a-f]{64})')
+ACTIVITIES = 'skills/pipeline/references/activities'
+WORKFLOW_FORMAT = 'itsaplan.agent-workflow'
+WORKFLOW_LIMITS = {'nodes': 50, 'edges': 100, 'task': 20000, 'note': 5000, 'name': 120, 'description': 2000}
+WORKFLOW_NODES = ('ready', 'accepted', 'integrate')
+NODE_ID = re.compile(r'[A-Za-z0-9_-]{1,64}')
 SLUG = re.compile(r'[a-z][a-z0-9-]*')
 LEGACY = ('clean-architecture', 'clean-code', 'code-review-mastery',
           'refactoring-patterns', 'test-strategy', 'antislop', 'antislop-code',
@@ -112,11 +111,11 @@ def catalog_errors(root, catalog):
         for skill in activity.get('skills', []):
             if skill not in known:
                 errors.append(f'{CATALOG}: activity {name} uses undeclared skill {skill}')
-        if not (root / 'agents' / 'activities' / f'{name}.md').is_file():
-            errors.append(f'Missing agents/activities/{name}.md')
-    folder = root / 'agents' / 'activities'
+        if not (root / ACTIVITIES / f'{name}.md').is_file():
+            errors.append(f'Missing {ACTIVITIES}/{name}.md')
+    folder = root / ACTIVITIES
     for orphan in sorted({p.stem for p in folder.glob('*.md')} - set(activities)) if folder.is_dir() else ():
-        errors.append(f'agents/activities/{orphan}.md has no activity in {CATALOG}')
+        errors.append(f'{ACTIVITIES}/{orphan}.md has no activity in {CATALOG}')
     packs, used = catalog.get('packs', {}), set()
     reviewer = catalog.get('reviewer', {})
     for pack, spec in packs.items():
@@ -143,6 +142,20 @@ def catalog_errors(root, catalog):
         errors.append(f'{CATALOG}: unknown activity {activity}')
     for activity in sorted(set(activities) - used):
         errors.append(f'{CATALOG}: activity {activity} has no role')
+    roles = {role.get('name') for spec in packs.values() for role in spec.get('roles', [])} | {reviewer.get('name')}
+    for name in sorted(roles & set(WORKFLOW_NODES)):
+        errors.append(f'{CATALOG}: role name {name} is taken by a workflow node')
+    workflow = catalog.get('workflow')
+    workflow = workflow if isinstance(workflow, dict) else {}
+    columns = workflow.get('columns')
+    names = list(columns.values()) if isinstance(columns, dict) else []
+    if (not isinstance(columns, dict) or sorted(columns) != ['accepted', 'ready'] or len(set(map(str, names))) != 2
+            or not all(isinstance(name, str) and name.strip() for name in names)):
+        errors.append(f'{CATALOG}: workflow needs two distinct column names, ready and accepted')
+    if type(workflow.get('returns')) is not int or not 1 <= workflow['returns'] <= 10:
+        errors.append(f'{CATALOG}: workflow returns must be a whole number from 1 to 10')
+    if type(workflow.get('concurrent_runs')) is not int or workflow['concurrent_runs'] < 1:
+        errors.append(f'{CATALOG}: workflow concurrent_runs must be a whole number of at least 1')
     return errors
 
 
@@ -173,12 +186,12 @@ def validate(root=ROOT):
                 target = (path.parent / link).resolve()
                 if not target.is_relative_to((root / 'skills').resolve()) or not target.is_file():
                     errors.append(f'Broken or nonportable link: {path}: {link}')
-    for path in sorted((root / 'skills').rglob('*.md')) + sorted((root / 'agents').rglob('*.md')):
+    for path in sorted((root / 'skills').rglob('*.md')):
         text = path.read_text(encoding='utf-8')
         for forbidden in ('run_in_background:', 'subagent_type:', 'Companion check', 'npx skills add', 'antislop.md', '\u2014'):
             if forbidden in text:
                 errors.append(f'Client-specific/legacy dependency or em dash in {path}: {forbidden!r}')
-    for required in ('preferences/COMMON.md', 'NOTICE.md', 'sources.json', 'licenses/MIT.txt', 'agents/law.md'):
+    for required in ('preferences/COMMON.md', 'NOTICE.md', 'sources.json', 'licenses/MIT.txt'):
         if not (root / required).is_file():
             errors.append(f'Missing {required}')
     errors += catalog_errors(root, catalog)
@@ -356,7 +369,7 @@ def transact(home, changes, lock_rel='.personal-dev-skills/install.lock'):
 
 
 def role_skills(catalog, activities, ui):
-    """Skills a role preloads: its activities' skills, plus the UI skill when the project has a UI."""
+    """Skills a role loads: its activities' skills, plus the UI skill when the project has a UI."""
     wanted = [skill for activity in activities for skill in catalog['activities'][activity]['skills']]
     if ui and any(catalog['activities'][a]['ui'] for a in activities):
         wanted.append(catalog['ui_skill'])
@@ -364,149 +377,172 @@ def role_skills(catalog, activities, ui):
     return [n for n in ordered if n in catalog['skills']], [n for n in ordered if n not in catalog['skills']]
 
 
-def describe(catalog, pack, role):
-    if role['name'] == catalog['reviewer']['name']:
-        return ("Pipeline reviewer that reviews an issue's pull request without editing. "
-                'Use only when the pipeline skill or the user asks for the review of an issue.')
-    titles = [catalog['activities'][activity]['title'] for activity in role['activities']]
-    owned = titles[0] if len(titles) == 1 else ', '.join(titles[:-1]) + ' and ' + titles[-1]
-    return (f'Pipeline agent of the swarm-forge pack of {pack} that owns {owned}. '
-            'Use only when the pipeline skill hands it an issue, never for ad-hoc tasks.')
-
-
 def who(role):
     """How prose names a role: 'the coder', but 'QA' for short initialisms."""
     return role.upper() if len(role) <= 2 else f'the {role}'
 
 
-def compose_prompt(root, catalog, pack, role, client, skills, missing):
-    """Common law, role position, owned activity blocks, handoff format and skills."""
-    activities = catalog['activities']
-    order = [entry['name'] for entry in catalog['packs'][pack]['roles']]
-    name = role['name']
-    if name in order:
-        at = order.index(name)
-        receiver = 'the orchestrator' if at == len(order) - 1 else who(order[at + 1])
-        if at == len(order) - 1:
-            where = 'You run last' + (f', after {who(order[at - 1])}' if at else '') + '; the orchestrator opens the pull request after your handoff.'
-        else:
-            where = ('You run first' if at == 0 else f'You run after {who(order[at - 1])}') + f' and hand off to {receiver}.'
-        intro = [f'# Role: {name}, pack of {pack}', '',
-                 f'You are {who(name)} in the swarm-forge pack of {pack}, whose order is {", ".join(order)}. {where}']
-    else:
-        receiver = None
-        intro = [f'# Role: {name}', '', 'You run outside the pack, on the pull request that the pipeline opens for an issue. You change nothing in the repository.']
-    intro += ['', 'You own:'] + [f'- {activities[a]["title"]}: {activities[a]["summary"]}.' for a in role['activities']]
-    others = [(a, entry['name']) for entry in catalog['packs'][pack]['roles'] if entry['name'] != name for a in entry['activities']]
-    if receiver and others:
-        intro += ['', 'Not yours:'] + [f'- {activities[a]["title"]}, owned by {who(owner)}.' for a, owner in others]
-    blocks = [(root / 'agents' / 'activities' / f'{a}.md').read_text(encoding='utf-8').strip() for a in role['activities']]
-    if receiver:
-        note = (root / 'skills' / 'pipeline' / 'references' / 'handoff.md').read_text(encoding='utf-8')
-        note = re.sub(r'(?m)^## ', '### ', note.split('\n', 1)[1].strip())
-        handoff = f'## Handoff\n\nAddress your handoff to {receiver}. The orchestrator, not you, starts the next agent.\n\n{note}'
-    else:
-        handoff = "## Handoff\n\nEnd with your findings in the review skill's format. Whoever launched you posts them; you never post."
-    folder_hint = AGENT_LAYOUT[client][2]
-    listed = ', '.join(skills if client == 'claude' else [f'${skill}' for skill in skills]) or 'none'
-    lead = 'Preloaded for you' if client == 'claude' else 'Use only these skills'
-    section = (f'## Skills\n\n{lead}: {listed}. Their supporting files live under `{folder_hint}/<skill>/`; '
-               'follow their relative links from there. Do not load other skills.')
+def phrase(items):
+    return items[0] if len(items) == 1 else ', '.join(items[:-1]) + ' and ' + items[-1]
+
+
+def skills_line(skills, missing):
+    line = f'Skills: {phrase(["the pipeline skill"] + skills)}. Load no others.'
     if missing:
-        section += f'\n\nNot in the catalog yet: {", ".join(missing)}. Where your phase needs them, apply general judgment and say so in your handoff.'
-    law = (root / 'agents' / 'law.md').read_text(encoding='utf-8').strip()
-    return '\n\n'.join([law, '\n'.join(intro)] + blocks + [handoff, section]) + '\n'
+        line += (f' Not in the catalog yet: {", ".join(missing)}. Where your phases need them, '
+                 'apply general judgment and say so in your answer.')
+    return line
 
 
-def render_claude(name, description, tools, skills, defaults, prompt):
-    front = ['---', f'name: {name}', f'description: {description}']
-    if tools:
-        front.append('tools: ' + ', '.join(tools))
-    front.append('disallowedTools: Agent, Skill')
-    if skills:
-        front += ['skills:'] + [f'  - {skill}' for skill in skills]
-    front += [f'{key}: {value}' for key, value in sorted(defaults.items())]
-    return '\n'.join(front + ['---']) + '\n', '\n' + prompt
+def fixer_index(run):
+    """The role that builds behavior, where later steps send defects back; None when the run has none."""
+    return next((i for i, role in enumerate(run) if 'implement' in role['activities']), None)
 
 
-def render_codex(name, description, prompt, defaults, disabled):
-    if "'''" in prompt:
-        raise Conflict(f"Agent {name}: its instructions cannot contain ''' in TOML")
-    lines = ['# Generated by manage.py agents. Edit the skills collection and regenerate.',
-             f'name = {json.dumps(name)}', f'description = {json.dumps(description, ensure_ascii=False)}']
-    lines += [f'{key} = {json.dumps(value, ensure_ascii=False)}' for key, value in sorted(defaults.items())]
-    lines += ["developer_instructions = '''", prompt.rstrip('\n'), "'''", '', '[skills.bundled]', 'enabled = false']
-    for path in disabled:
-        lines += ['', '[[skills.config]]', f'path = {json.dumps(path, ensure_ascii=False)}', 'enabled = false']
-    return '', '\n'.join(lines) + '\n'
+def phase_task(catalog, pack, run, index, skills, missing):
+    """A phase step's task: its place in the run, its phases and its skills. The rules live in the pipeline skill."""
+    activities = catalog['activities']
+    names = [role['name'] for role in run]
+    name = names[index]
+    if len(names) == 1:
+        where = 'You are its only phase.'
+    elif index == 0:
+        where = f'You run first, before {who(names[1])}.'
+    elif index == len(names) - 1:
+        where = f'You run last, after {who(names[index - 1])}.'
+    else:
+        where = f'You run after {who(names[index - 1])} and before {who(names[index + 1])}.'
+    lines = [f"You are {who(name)} of the pipeline's pack of {pack}, one step of this It's a Plan agent workflow. "
+             'Load the pipeline skill and follow it: it holds the common law and the rules for the issue, '
+             'the branch, returns and your answer.',
+             '', f'This workflow runs {phrase([who(n) for n in names])}, then the reviewer. {where}', '', 'You own:']
+    lines += [f'- {activities[a]["title"]}: {activities[a]["summary"]}. '
+              f"Its rules are in the pipeline skill's `references/activities/{a}.md`." for a in run[index]['activities']]
+    others = [role for role in catalog['packs'][pack]['roles'] if role['name'] != name]
+    if others:
+        lines += ['', 'Not yours:'] + [f'- {phrase([activities[a]["title"] for a in role["activities"]])}, owned by {who(role["name"])}.'
+                                       for role in others]
+    duties = []
+    if index == 0:
+        duties.append("You run first: do the pipeline skill's Start before your phases.")
+    fixer = fixer_index(run)
+    if fixer is None:
+        duties.append('No step of this workflow builds behavior: a behavior defect outside your phases is a question for the person.')
+    elif index == fixer:
+        duties.append("Later steps may send the work back to you: then work from their notes, as the pipeline skill's Returns says.")
+    elif index > fixer:
+        duties.append(f"A behavior defect outside your phases goes back to {who(names[fixer])}, as the pipeline skill's Returns says.")
+    if index == len(names) - 1:
+        duties.append("You are the last phase: finish with the pipeline skill's Pull request.")
+    return '\n'.join(lines + [''] + duties + ['', skills_line(skills, missing)]) + '\n'
 
 
-def seal(head, body, client, pack, role, order):
-    """Insert a marker whose hash detects later hand edits of the generated file."""
-    fields = f'{AGENT_MARK} pack={pack} role={role} order={order} sha256={digest((head + body).encode())}'
-    return head + (f'<!-- {fields} -->\n' if client == 'claude' else f'# {fields}\n') + body
+def review_task(pack, run, skills, missing):
+    names = [role['name'] for role in run]
+    fixer = fixer_index(run)
+    lines = [f"You are the reviewer of this It's a Plan agent workflow, after {phrase([who(n) for n in names])} of the pack of {pack}. "
+             "Load the pipeline skill and do its Review, with the rules of the review phase in its `references/activities/review.md`.", '']
+    if fixer is None:
+        lines.append('No step of this workflow builds behavior: with findings, request changes and leave the decision '
+                     'to the person who marked the issue ready, as after two returns.')
+    else:
+        lines.append(f"Findings go back to {who(names[fixer])}, as the pipeline skill's Review says.")
+    return '\n'.join(lines + ['', skills_line(skills, missing)]) + '\n'
 
 
-def agent_status(data):
-    """None for a file this tool did not generate; otherwise 'clean' or 'edited'."""
-    text = data.decode('utf-8', errors='replace').replace('\r\n', '\n')
-    match = MARK_RE.search(text)
-    if not match:
-        return None
-    start = text.rfind('\n', 0, match.start()) + 1
-    end = text.find('\n', match.end())
-    rest = text[:start] + (text[end + 1:] if end != -1 else '')
-    return 'clean' if digest(rest.encode()) == match['sha'] else 'edited'
+INTEGRATE_TASK = ("A person accepted the issue's pull request and moved the issue to the accepted column. "
+                  "Load the pipeline skill and do its Integrate, under the author's account.\n\n" + skills_line([], []) + '\n')
 
 
-def plan_agents(project, pack, clients, ui, home, root=ROOT):
+def workflow_note(columns):
+    return (f'**Antes de activarlo**\n\n'
+            '- Asigna a cada paso de fase el agente de su rol. Trabajan con la cuenta del autor.\n'
+            '- El paso reviewer va con un agente que revisa con una cuenta de revisión, por defecto la del otro agente.\n'
+            '- integrate va con el agente del coder, que fusiona con la cuenta del autor.\n'
+            f'- Los disparadores se emparejan por nombre con las columnas «{columns["ready"]}» y «{columns["accepted"]}»; '
+            'si el proyecto no las tiene, elige las que hagan ese papel.\n'
+            '- Las reglas de cada paso están en la skill pipeline, instalada con `manage.py install` donde corre el runner.')
+
+
+def node(node_id, kind, column, row, data):
+    return {'id': node_id, 'type': kind, 'position': {'x': 400 * column, 'y': 250 * row}, 'data': data}
+
+
+def edge(source, handle, target):
+    return {'id': f'{source}-{handle}-{target}', 'source': source, 'sourceHandle': handle, 'target': target}
+
+
+def check_workflow(document):
+    """Limits that It's a Plan states for an imported workflow."""
+    graph, problems = document['graph'], []
+    ids = [item['id'] for item in graph['nodes']]
+    if len(ids) > WORKFLOW_LIMITS['nodes'] or len(graph['edges']) > WORKFLOW_LIMITS['edges']:
+        problems.append('too many nodes or edges')
+    if len(set(ids)) != len(ids) or not all(NODE_ID.fullmatch(i) for i in ids):
+        problems.append('node ids must be unique, with up to 64 letters, digits, "_" and "-"')
+    for item in graph['edges']:
+        if item['source'] not in ids or item['target'] not in ids:
+            problems.append(f'edge {item["id"]} joins an unknown node')
+    for item in graph['nodes']:
+        if item['type'] == 'agent' and len(item['data']['task']) > WORKFLOW_LIMITS['task']:
+            problems.append(f'task of {item["id"]} is too long')
+    if len(document['name']) > WORKFLOW_LIMITS['name'] or len(document['description']) > WORKFLOW_LIMITS['description']:
+        problems.append('name or description too long')
+    if any(len(note['data']['text']) > WORKFLOW_LIMITS['note'] for note in graph['notes']):
+        problems.append('note too long')
+    if problems:
+        raise Conflict('Workflow outside the limits of It\'s a Plan: ' + '; '.join(problems))
+
+
+def plan_workflow(pack, ui=False, route=None, root=ROOT):
+    """The It's a Plan import file of a pack's workflow, with the planned skills it leaves out."""
     catalog = validate(root)
     if pack not in catalog['packs']:
         raise Conflict(f'Unknown pack {pack}; choose {", ".join(sorted(catalog["packs"]))}')
-    entries = [(index + 1, role) for index, role in enumerate(catalog['packs'][pack]['roles'])]
-    entries.append((0, catalog['reviewer']))
-    wanted, missing = {}, set()
-    for client in sorted(clients):
-        folder, extension, _ = AGENT_LAYOUT[client]
-        defaults = catalog.get('defaults', {}).get(client, {})
-        for order, role in entries:
-            skills, planned = role_skills(catalog, role['activities'], ui)
-            missing.update(planned)
-            prompt = compose_prompt(root, catalog, pack, role, client, skills, planned)
-            description = describe(catalog, pack, role)
-            if client == 'claude':
-                head, body = render_claude(role['name'], description, role.get('tools'), skills, defaults, prompt)
-            else:
-                disabled = [str(home / '.agents' / 'skills' / name / 'SKILL.md')
-                            for name in sorted(catalog['skills']) if name not in skills]
-                head, body = render_codex(role['name'], description, prompt, defaults, disabled)
-            wanted[f'{folder}/{role["name"]}{extension}'] = seal(head, body, client, pack, role['name'], order).encode()
-    changes = {}
-    for client in sorted(clients):
-        folder, extension, _ = AGENT_LAYOUT[client]
-        directory = safe_path(project, folder)
-        for path in sorted(directory.glob(f'*{extension}')) if directory.is_dir() else ():
-            rel = path.relative_to(project).as_posix()
-            if rel in wanted or not path.is_file():
-                continue
-            before = path.read_bytes()
-            status = agent_status(before)
-            if status == 'edited':
-                raise Conflict(f'Generated agent edited by hand: {path}. Move the change to the source, then restore or delete the file.')
-            if status == 'clean':
-                changes[safe_path(project, rel)] = (before, None)
-    for rel, data in wanted.items():
-        path = safe_path(project, rel)
-        before = read(path)
-        if before is not None:
-            status = agent_status(before)
-            if status is None:
-                raise Conflict(f'Will not overwrite an agent this tool did not generate: {path}')
-            if status == 'edited':
-                raise Conflict(f'Generated agent edited by hand: {path}. Move the change to the source, then restore or delete the file.')
-        if before != data:
-            changes[path] = (before, data)
-    return changes, sorted(missing)
+    run = catalog['packs'][pack]['roles']
+    if route is not None:
+        routes = catalog.get('routes', {}).get(pack, {})
+        if route not in routes:
+            raise Conflict(f'Unknown route {route} for pack {pack}; ' + (f'choose {", ".join(sorted(routes))}' if routes else 'it has none'))
+        run = [role for role in run if role['name'] in routes[route]]
+    settings, missing = catalog['workflow'], set()
+    columns, fixer = settings['columns'], fixer_index(run)
+    nodes = [node('ready', 'trigger', 0, 0, {'trigger': 'status', 'title': columns['ready'], 'columnId': 1,
+                                             'options': {'maxConcurrentRuns': settings['concurrent_runs']}})]
+    edges, previous, handle = [], 'ready', 'out'
+    for index, role in enumerate(run + [catalog['reviewer']]):
+        skills, planned = role_skills(catalog, role['activities'], ui)
+        missing.update(planned)
+        if index < len(run):
+            task = phase_task(catalog, pack, run, index, skills, planned)
+        else:
+            task = review_task(pack, run, skills, planned)
+        titles = [catalog['activities'][a]['title'] for a in role['activities']]
+        data = {'title': f'{role["name"]}: {phrase(titles)}', 'task': task}
+        if fixer is not None and index > fixer:
+            data['maxReturns'] = settings['returns']
+        nodes.append(node(role['name'], 'agent', index + 1, 0, data))
+        edges.append(edge(previous, handle, role['name']))
+        if 'maxReturns' in data:
+            edges.append(edge(role['name'], 'back', run[fixer]['name']))
+        previous, handle = role['name'], 'success'
+    nodes.append(node('accepted', 'trigger', 0, 1, {'trigger': 'status', 'title': columns['accepted'], 'columnId': 2}))
+    nodes.append(node('integrate', 'agent', 1, 1, {'title': 'integrate: squash merge', 'task': INTEGRATE_TASK}))
+    edges.append(edge('accepted', 'out', 'integrate'))
+    label = f'paquete de {pack}' + (f', ruta {route}' if route else '')
+    command = f'manage.py workflow --pack {pack}' + (f' --route {route}' if route else '') + (' --ui' if ui else '')
+    document = {
+        'format': WORKFLOW_FORMAT, 'version': 1,
+        'name': f'Fases de desarrollo, {label}',
+        'description': (f'Lleva una issue por las fases del {label} de swarm-forge cuando entra en «{columns["ready"]}», '
+                        f'y la integra cuando entra en «{columns["accepted"]}». Generado con `{command}`.'),
+        'graph': {'mode': 'steps', 'nodes': nodes, 'edges': edges,
+                  'notes': [{'id': 'setup', 'position': {'x': 0, 'y': 500}, 'width': 640, 'height': 260,
+                             'data': {'text': workflow_note(columns), 'color': 'yellow'}}]},
+        'names': {'column': {'1': columns['ready'], '2': columns['accepted']}},
+    }
+    check_workflow(document)
+    return document, sorted(missing)
 
 
 def resolve_home(args):
@@ -526,52 +562,41 @@ def show(changes):
         print(f'{verb} {path}')
 
 
-def generate_agents(args, parser):
-    if not args.pack or args.project is None:
-        parser.error('agents requires --pack and --project')
-    clients = set(AGENT_CLIENTS if 'all' in args.client else args.client)
-    if not clients:
-        parser.error('--client is required for agents')
-    if clients - set(AGENT_CLIENTS):
-        raise Conflict('Agents are generated for claude and codex; OpenCode agents are not supported yet.')
-    project = args.project.absolute()
-    if project.is_symlink() or not project.is_dir():
-        raise Conflict(f'The project must be an existing folder, not a link: {project}')
-    project = project.resolve()
-    home = resolve_home(args)
-    changes, missing = plan_agents(project, args.pack, clients, args.ui, home)
+def print_workflow(args, parser):
+    if not args.pack:
+        parser.error('workflow requires --pack')
+    if args.client or args.home or args.dry_run:
+        raise Conflict('workflow takes only --pack, --route and --ui; it prints the import file and writes nothing.')
+    document, missing = plan_workflow(args.pack, args.ui, args.route)
     if missing:
-        print('Planned skills not in the catalog yet, left out: ' + ', '.join(missing))
-    show(changes)
-    if not args.dry_run:
-        transact(project, changes, AGENT_LOCK)
-    print(('Preview' if args.dry_run else 'OK') + f': pack {args.pack} for ' + ', '.join(sorted(clients)))
+        print('Planned skills not in the catalog yet, left out: ' + ', '.join(missing), file=sys.stderr)
+    print(json.dumps(document, indent=2))
     return 0
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('validate', 'install', 'check', 'uninstall', 'run-opencode', 'agents'))
+    parser.add_argument('action', choices=('validate', 'install', 'check', 'uninstall', 'run-opencode', 'workflow'))
     parser.add_argument('--client', action='append', choices=CLIENTS + ('all',), default=[])
     parser.add_argument('--home', type=Path, help='Isolated target home; defaults to the current user home')
     parser.add_argument('--dry-run', action='store_true', help='Preflight and display changes without writing')
-    parser.add_argument('--pack', help='agents: swarm-forge pack to generate, 2, 4 or 6')
-    parser.add_argument('--project', type=Path, help='agents: project folder that receives the agents')
+    parser.add_argument('--pack', help='workflow: swarm-forge pack whose It\'s a Plan workflow to print, 2, 4 or 6')
+    parser.add_argument('--route', help='workflow: a shorter route of the pack, as catalog.json declares it')
     parser.add_argument('--ui', action='store_true',
-                        help='agents: the project has a user interface; preload the UI skill in the phases that work on it')
+                        help='workflow: the project has a user interface; the phases that work on it also load the UI skill')
     args, forwarded = parser.parse_known_args(argv)
     try:
-        if args.action != 'agents' and (args.pack or args.project or args.ui):
-            raise Conflict('--pack, --project and --ui only apply to agents.')
+        if args.action != 'workflow' and (args.pack or args.route or args.ui):
+            raise Conflict('--pack, --route and --ui only apply to workflow.')
         if args.action == 'validate':
             catalog = validate()
             print(f"Catalog valid: {len(catalog['skills'])} skills, {len(catalog.get('planned', {}))} planned, "
                   f"packs {', '.join(sorted(catalog['packs']))}; portable metadata and resolved references.")
             return 0
-        if args.action == 'agents':
+        if args.action == 'workflow':
             if forwarded:
                 parser.error('unrecognized arguments: ' + ' '.join(forwarded))
-            return generate_agents(args, parser)
+            return print_workflow(args, parser)
         if args.action == 'run-opencode':
             if args.home or args.dry_run or args.client:
                 raise Conflict('run-opencode accepts only arguments after --; install/check separately.')

@@ -3,7 +3,7 @@
   "skills": {
     "architecture": {"layer": "criteria"},
     "code-quality": {"layer": "criteria"},
-    "pipeline": {"layer": "orchestration"},
+    "pipeline": {"layer": "workflow"},
     "refactoring": {"layer": "criteria"},
     "review": {"layer": "criteria"},
     "security": {"layer": "criteria"},
@@ -14,8 +14,8 @@
   "retired": [],
   "ui_skill": "ui-quality",
   "activities": {
-    "specify": {"title": "Specify", "summary": "turn the issue into approved, testable scenarios", "skills": ["testing"], "ui": true},
-    "qa-script": {"title": "QA script", "summary": "write the end-to-end QA procedure that runs through the user interface", "skills": ["testing"], "ui": true},
+    "specify": {"title": "Specify", "summary": "write the scenarios a person approved into the specification", "skills": ["testing"], "ui": true},
+    "qa-script": {"title": "QA script", "summary": "describe how a person checks each scenario through the user interface", "skills": ["testing"], "ui": true},
     "implement": {"title": "Implement", "summary": "build each behavior slice test-first", "skills": ["code-quality", "architecture", "testing"], "ui": true},
     "acceptance": {"title": "Acceptance tests", "summary": "make every approved scenario an executable test", "skills": ["testing"], "ui": false},
     "clean": {"title": "Clean", "summary": "improve the delivered code without changing behavior", "skills": ["code-quality", "refactoring", "testing"], "ui": false},
@@ -24,7 +24,7 @@
     "mutation": {"title": "Mutation hardening", "summary": "kill relevant mutants and pass the final complexity and duplication gates", "skills": ["testing", "code-quality"], "ui": false},
     "security": {"title": "Security hardening", "summary": "close security gaps the change introduces", "skills": ["security"], "ui": false},
     "verify": {"title": "Verify", "summary": "verify the whole issue independently through the user interface", "skills": ["testing"], "ui": true},
-    "review": {"title": "Review", "summary": "review the issue's pull request without editing", "skills": ["review", "security", "code-quality", "architecture"], "ui": true}
+    "review": {"title": "Review", "summary": "review the issue's pull request and give the verdict without editing", "skills": ["review", "security", "code-quality", "architecture"], "ui": true}
   },
   "packs": {
     "2": {"roles": [
@@ -46,7 +46,7 @@
       {"name": "qa", "activities": ["verify"]}
     ]}
   },
-  "reviewer": {"name": "reviewer", "activities": ["review"], "tools": ["Read", "Grep", "Glob", "Bash"]},
+  "reviewer": {"name": "reviewer", "activities": ["review"]},
   "routes": {
     "6": {
       "utility": ["coder", "cleaner"],
@@ -54,8 +54,9 @@
       "review": ["cleaner", "architect", "hardener", "qa"]
     }
   },
-  "defaults": {
-    "claude": {"model": "inherit"},
-    "codex": {}
+  "workflow": {
+    "columns": {"ready": "Lista para desarrollo", "accepted": "Aceptada"},
+    "returns": 2,
+    "concurrent_runs": 1
   }
 }

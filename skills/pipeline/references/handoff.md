@@ -1,12 +1,13 @@
 # Handoff note
 
-Every phase agent ends its run with this note as its final message. The orchestrator passes it verbatim to the next agent.
+Every phase agent ends its step with this note as its answer. The workflow passes it to the steps after it.
 
 ## Format
 
 ```text
 Handoff: <role>, pack of <n>
 Issue: <identifier> <title>
+Branch: <branch>
 Commits:
 - <short sha> <subject>
 Changed:
@@ -17,9 +18,10 @@ Audit:
 | Requirement | Evidence |
 | --- | --- |
 | <requirement from the issue or the specification> | <test name, command and result, or commit> |
-Hand-backs: <defect outside my ownership, with its failing test> or none
-Questions: <ambiguity the user must settle> or none
-Next: <next role> or orchestrator
+Returns: <defect sent back to the coder, with its failing test> or none
+Questions: <question left on the issue> or none
+Follow-ups: <finding outside the issue> or none
+Next: <next role>, the reviewer or none
 ```
 
 ## Rules

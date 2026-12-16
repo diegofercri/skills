@@ -2,6 +2,29 @@
 
 Cada ejecución queda con su fecha. La más reciente va primero.
 
+## 2026-12-16: workflows de It's a Plan
+
+Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13. Rama `agentes-por-fase`.
+
+Elegiste que cada fase sea un paso de un workflow de agentes de It's a Plan. `manage.py workflow` sustituye a `manage.py agents`: imprime el archivo de importación de un paquete, con un disparador en «Lista para desarrollo», un paso por rol, el reviewer y un segundo disparador en «Aceptada» para integrar. La ley común y los textos de las fases pasan a la skill `pipeline`, que ya no orquesta: da las reglas de cada paso. La rama sigue la tabla de la metodología.
+
+### Resultados ejecutados
+
+- `python manage.py validate`: ocho skills y ninguna planificada. Los textos de las fases están ahora en `skills/pipeline/references/activities/`.
+- `python -m unittest discover -s tests -v`: **45 tests** en verde con Python 3.11, 3.12 y 3.13. Los 19 de los agentes dan paso a 15 del workflow: alcance de los roles, cadena de pasos, devoluciones al coder con `maxReturns` 2, disparadores por nombre de columna, contenido de las tareas, skills por paso, `--ui`, skills planificadas, rutas, límites de It's a Plan, salida determinista, errores del catálogo y CLI.
+- `ast.parse(..., feature_version=(3, 10))` acepta `manage.py` y los tests.
+- `manage.py workflow` con los paquetes 2, 4 y 6, con `--ui` y con las tres rutas del paquete de 6: JSON válido de 6,5 a 13 KB, con tareas de 1,3 KB como mucho.
+- Home aislado: `install`, `check` y `uninstall` con `--client all` sin errores.
+- Ninguna secuencia de seis palabras de la skill `pipeline`, sus fases, `docs/PIPELINE.md` y las tareas generadas coincide con swarm-forge, salvo su URL, ni con el README del runner, la guía del MCP de It's a Plan o las descripciones de sus herramientas de workflows. El resumen de `qa-script` en `catalog.json` se reescribió porque compartía una con un prompt de la rama `lieutenant`.
+- It's a Plan, solo lectura: `list_agent_workflows` responde en FORMRELAY con una lista vacía, el proyecto tiene permisos de `agent_workflows` y sus columnas siguen siendo Backlog, Por hacer, En curso, En revisión, Hecho y Cancelado. No se creó ni importó ningún workflow ni agente.
+- Código de It's a Plan en el commit 04b05d5: la fusión solo cierra issues en la rama por defecto, el enlace de ramas no cambia y el runner admite varios agentes, cada uno con su `cwd`, sus `args` y una ejecución a la vez. El motor de workflows no está en el código abierto, donde la sección aparece como vista previa de It's a Plan Pro.
+
+### Límites y comprobaciones pendientes
+
+- El archivo sigue el esquema de `import_agent_workflow`, pero no se ha importado nunca: falta ver si acepta pasos sin agente.
+- Sin comprobar: que un paso corra con un agente externo del runner, qué hace It's a Plan con una segunda issue mientras corre otra con `maxConcurrentRuns` 1 y en qué paso cuenta las devoluciones.
+- `tests/behavior-cases.json` cambia los siete casos del orquestador por siete de pasos del workflow y adapta el de su límite con la programación normal. Siguen siendo 26 casos y una comprobación editorial.
+
 ## 2026-12-14: rama con el identificador
 
 Entorno: el mismo Linux, con Python 3.11, 3.12 y 3.13. Rama `agentes-por-fase`.
